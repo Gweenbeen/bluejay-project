@@ -9,11 +9,19 @@ CFLAGS := \
 	-std=c23 \
 	-I lib
 
+ifeq ($(ASAN), 1)
+	CFLAGS += \
+		-fsanitize=address \
+		-fno-omit-frame-pointer
+endif
+
 SRC := \
 	lib/main.c \
+	lib/driver/compiler.c \
 	lib/source/source_file.c \
 	lib/lexer/lexer.c \
 	lib/ast/ast.c \
+	lib/parser/parser.c \
 	lib/bump_arena.c 
 
 

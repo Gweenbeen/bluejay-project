@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
+// StringView :: Pointer with length. Not guaranteed to be null-terminated
 struct StringView
 {
 	const uint8_t *ptr;
@@ -19,7 +20,6 @@ static inline struct StringView string_view_make(const uint8_t *ptr, size_t leng
 		.length = length,
 	};
 }
-
 
 #ifdef NOASSERT
 # define ASSERT(expr) ((void *)0)

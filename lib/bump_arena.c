@@ -7,6 +7,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+static constexpr size_t BUMP_ARENA_DEFAULT_INITIAL_CAPACITY = 4;
+
 // above_capacity :: Returns true if BumpArenaBlock exceeds capacity
 static bool above_capacity(struct BumpArenaBlock *self, size_t bytes);
 
@@ -59,14 +61,21 @@ extern void *bump_arena_block_alloc(struct BumpArenaBlock *self, size_t bytes)
 	return (void *)ptr;
 }
 
-extern void bump_arena_init(struct BumpArena *self, size_t initial_capacity)
+extern bool bump_arena_init(struct BumpArena *self, size_t initial_capacity)
 {
 	ASSERT(self != nullptr);
-	ASSERT(initial_capacity != 0);
 
-	self->initial_capacity = initial_capacity;
+	self->initial_capacity = (initial_capacity == 0) ? 
+		initial_capacity : BUMP_ARENA_DEFAULT_INITIAL_CAPACITY;
+
 	self->tail = nullptr;
 	self->head = self->tail;
+
+	return true;
+
+failure:
+
+	return false;
 }
 
 extern void bump_arena_free(struct BumpArena *self)
@@ -86,11 +95,11 @@ extern void bump_arena_free(struct BumpArena *self)
 	}
 }
 
-extern void bump_arena_push_block(struct BumpArena *self)
+extern void bump_arena_push_block(struct BumpArena *self, size_t bytes)
 {
 	ASSERT(self != nullptr);
 
-	struct BumpArenaBlock *block = bump_arena_block_make(self->head->capacity * 2);
+	struct BumpArenaBlock *block = bump_arena_block_make(bytes);
 
 	bump_arena_block_add(self->head, block);
 
@@ -111,11 +120,18 @@ extern void *bump_arena_alloc(struct BumpArena *self, size_t bytes)
 	}
 
 	if (above_capacity(self->head, bytes)) {
-		bump_arena_push_block(self);
+		bump_arena_push_block(self, bytes);
 	}
 
-	return bump_arena_block_alloc(self->head, bytes);
+	if (self->head->capacity * 2 > bytes) {
+		self->head->capacity += bytes;
+	}
+
+	self->head->capacity *= 2;
+
+	return bump_arena_block_alloc(self->head, self->head->capacity);
 }
+
 
 static bool above_capacity(struct BumpArenaBlock *self, size_t bytes)
 {

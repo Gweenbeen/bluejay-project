@@ -5,22 +5,24 @@
 #include "common.h"
 #include <stddef.h>
 
+
 // SourceFile :: Source input
 struct SourceFile
 {
+	const char *input_path;
+
 	const char *ptr;
 	size_t length;
 }; 
 
-// SourceRange :: SourceFile range
-struct SourceRange
+// SourceLocation :: SourceFile offset
+struct SourceLocation
 {
-	const char *ptr;
-	size_t length;
+	uint32_t offset;
 };
 
-// SourceFile :: Snapshot of SourceFile metadata
-struct SourceView
+// SourceView :: Snapshot of SourceFile metadata
+struct [[maybe_unused]] SourceView
 {
 	const char *ptr;
 	size_t offset;
@@ -33,7 +35,7 @@ struct SourceView
 };
 
 // source_file_load :: Opens a path and reads contents into read only pointer
-extern void source_file_load(struct SourceFile *self, const char *path);
+extern bool source_file_load(struct SourceFile *self, const char *path);
 
 // source_file_free :: Released SourceFile
 extern void source_file_free(struct SourceFile *self);

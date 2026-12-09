@@ -4,6 +4,8 @@ func main(string[] args) -> int
 {
 	int x := 5;
 	int y := 12;
+	int z := 0x500;
+	int f := 1.0f;
 
 	return x + y;
 }

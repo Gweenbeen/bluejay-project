@@ -37,13 +37,13 @@ extern void bump_arena_block_add(struct BumpArenaBlock *to, struct BumpArenaBloc
 extern void *bump_arena_block_alloc(struct BumpArenaBlock *self, size_t bytes);
 
 // bump_arena_init :: Initializes an instance of BumpArena
-extern void bump_arena_init(struct BumpArena *self, size_t initial_capacity);
+extern bool bump_arena_init(struct BumpArena *self, size_t initial_capacity);
 
 // bump_arena_free :: Releases an instance of BumpArena
 extern void bump_arena_free(struct BumpArena *self);
 
 // bump_arena_push_block :: Pushes a new BumpArenaBlock onto BumpArena
-extern void bump_arena_push_block(struct BumpArena *self);
+extern void bump_arena_push_block(struct BumpArena *self, size_t bytes);
 
 // bump_arena_alloc :: Returns bytes from the current BumpArenaBlock
 extern void *bump_arena_alloc(struct BumpArena *self, size_t bytes);

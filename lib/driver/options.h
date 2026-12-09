@@ -34,7 +34,7 @@ struct Options
 	const char *output_path;
 };
 
-const char *default_search_paths[] = {
+static const char *default_search_paths[] = {
 	".",
 };
 

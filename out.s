@@ -26,6 +26,16 @@ token: y
 token: :=
 token: 12
 token: ;
+token: int
+token: z
+token: :=
+token: 0x500
+token: ;
+token: int
+token: f
+token: :=
+token: 1.0f
+token: ;
 token: return
 token: x
 token: +
@@ -33,35 +43,5 @@ token: y
 token: ;
 token: }
 token: 
-Outputting a very cool file from "content/test2.bj"...
-
-token: module
-token: test2
-token: ;
-token: func
-token: main
-token: (
-token: string
-token: [
-token: ]
-token: args
-token: )
-token: ->
-token: int
-token: {
-token: std
-token: ::
-token: println
-token: (
-token: fstring
-token: (
-token: Hello, world!
-token: )
-token: )
-token: ;
-token: return
-token: 0
-token: ;
-token: }
-token: 
+This is a dummy file. Generated on 08:04:51.
 
