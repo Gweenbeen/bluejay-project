@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "common.h"
+#include "support/common.h"
 
 static uint64_t generate_hash(const uint8_t *restrict ptr, size_t length, uint64_t seed0, uint64_t seed1)
 {

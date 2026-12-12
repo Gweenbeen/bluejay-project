@@ -15,8 +15,8 @@
 
 #include "parser/parser.h"
 
-#include "array.h"
-#include "stringt.h"
+#include "support/array.h"
+#include "support/stringt.h"
 #include <stdio.h>
 
 // compiler_init :: Initializes an instance of CompilerContext

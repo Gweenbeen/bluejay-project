@@ -8,8 +8,8 @@
 #include "ast/expr.h"
 #include "ast/stmt.h"
 #include "ast/type.h"
-#include "bump_arena.h"
-#include "array.h"
+#include "support/bump_arena.h"
+#include "support/array.h"
 #include <string.h>
 
 // ASTNode :: AST node to be used for parsing

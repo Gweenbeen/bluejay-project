@@ -4,7 +4,7 @@
 
 #include "ast/ast_internal.h"
 #include "token/token.h"
-#include "common.h"
+#include "support/common.h"
 
 struct ASTNode;
 

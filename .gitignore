@@ -14,6 +14,6 @@
 *.ilk
 *.dSYM/
 
-ar/
 bin/
 build/
+ar/

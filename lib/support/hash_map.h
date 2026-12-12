@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "hash.h"
+#include "support/hash.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>

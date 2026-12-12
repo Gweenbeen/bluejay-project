@@ -3,7 +3,7 @@
 #pragma once
 
 #include "diagnostics/error.h"
-#include "array.h"
+#include "support/array.h"
 
 // Diagnostic :: Error message
 struct Diagnostic

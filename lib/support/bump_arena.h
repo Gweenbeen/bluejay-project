@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "common.h"
+#include "support/common.h"
 #include <stdint.h>
 #include <stddef.h>
 

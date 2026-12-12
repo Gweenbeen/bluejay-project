@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "array.h"
-#include "common.h"
+#include "support/array.h"
+#include "support/common.h"
 #include "source/source_file.h"
 
 // Token :: Lexical token to be used for parsing

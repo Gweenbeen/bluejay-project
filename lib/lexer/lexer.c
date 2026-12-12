@@ -4,7 +4,7 @@
 #include "token/token.h"
 #include "source/source_file.h"
 #include "source/source_cursor.h"
-#include "array.h"
+#include "support/array.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>

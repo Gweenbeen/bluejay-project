@@ -2,9 +2,15 @@ Overview document of the Bluejay Compiler.
 
 The Bluejay Toolchain features
 * Bluejay Compiler
-* Bluejay Interpreter
+* Bluejay JIT Interpreter
 * Bluejay Assembler
 * Bluejay Build System
+
+TODO:
+* create testing framework
+* create tests
+* recreate library
+
 # Features
 ## Variables
 Variables are declared as so

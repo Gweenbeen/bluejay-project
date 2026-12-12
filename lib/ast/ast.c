@@ -1,7 +1,7 @@
 // ast.c - From "ast.h"
 
 #include "ast/ast.h"
-#include "bump_arena.h"
+#include "support/bump_arena.h"
 
 extern bool ast_context_init(struct ASTContext *self)
 {

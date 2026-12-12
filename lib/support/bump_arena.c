@@ -1,7 +1,7 @@
 // bump_arena.c - From 'bump_arena.h'
 
-#include "bump_arena.h"
-#include "common.h"
+#include "support/bump_arena.h"
+#include "support/common.h"
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>

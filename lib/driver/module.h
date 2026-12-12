@@ -7,7 +7,7 @@
 #include "lexer/lexer.h"
 #include "ast/ast.h"
 #include "parser/parser.h"
-#include "array.h"
+#include "support/array.h"
 
 // Module :: A single compilation unit
 struct Module
