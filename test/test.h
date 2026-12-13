@@ -18,7 +18,7 @@
 #define ASSERT(expr) do {                              \
     if (!(expr)) {                                   \
         fprintf(stderr,                              \
-            "[FAIL] %s:%d: %s\n",                     \
+            "[FAIL]\t%s:%d: %s\n",                     \
             __FILE__, __LINE__, #expr);                \
         exit(EXIT_FAILURE);                          \
     }                                                \
@@ -31,8 +31,6 @@
 
 
 #define RUN_TEST(name) do {                          \
-    printf("[ RUN ] %s\n", #name);                    \
-    fflush(stdout);                                  \
     test_##name();                                   \
-    printf("[PASS] %s\n", #name);                     \
+    printf("[PASS]\t%s\n", #name);                     \
 } while (0)
