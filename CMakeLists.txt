@@ -16,7 +16,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 
 add_library(bjclib
 	STATIC
-		lib/main.c
+		lib/tmemory.c
 		lib/driver/compiler.c
 		lib/source/source_file.c
 		lib/lexer/lexer.c

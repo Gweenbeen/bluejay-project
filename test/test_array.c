@@ -4,13 +4,6 @@
 #include "array.h"
 #include <stddef.h>
 
-TEST(smoke)
-{
-	ASSERT(1 == 1);
-	ASSERT(1 == 1);
-	ASSERT(1 == 1);
-}
-
 // Smoke test
 TEST(array_smoke)
 {
@@ -128,9 +121,13 @@ TEST(array_reserve)
 	ASSERT(array_init(&self, 4));
 
 	ASSERT(array_reserve(&self, 8));
-
 	ASSERT(self.capacity == 8);
-	ASSERT(self.capacity != 10);
+
+	ASSERT(array_reserve(&self, 64));
+	ASSERT(self.capacity == 64);
+
+	ASSERT(array_reserve(&self, 32));
+	ASSERT(self.capacity == 64);
 
 	array_free(&self);
 }
@@ -192,10 +189,13 @@ TEST(array_push_back)
 
 	ASSERT(array_init(&self, 4));
 
-	int value = 100;
+	int *result = array_push_back(&self, 100);
 
-	ASSERT(array_push_back(&self, value) != nullptr);
-	ASSERT(*array_at(&self, 0) == value);
+	ASSERT(result != nullptr);
+	ASSERT(result == &(self.ptr[0]));
+	ASSERT(self.ptr[0] == 100);
+	ASSERT(self.length == 1);
+	ASSERT(self.capacity == 4);
 
 	array_free(&self);
 }
@@ -203,50 +203,65 @@ TEST(array_push_back)
 // Expects 'array_push_back' to push specified number of entries
 TEST(array_push_back_stress)
 {
-	size_t stress_size = 1000000;
-
 	struct Array self = {0};
 
 	ASSERT(array_init(&self, 4));
 
-	for (size_t i = 0; i <= stress_size; ++i) {
+	constexpr size_t count = 1000000;
+
+	for (size_t i = 0; i <= count; ++i) {
 		ASSERT(array_push_back(&self, (int)i) != nullptr);
+		ASSERT(self.length == i + 1);
+		ASSERT(self.length <= self.capacity);
 	}
 
-	ASSERT(*array_at(&self, stress_size) == stress_size);
+	for (size_t i = 0; i < count; ++i) {
+		ASSERT(self.ptr[i] == (int)i);
+	}
+
+	ASSERT(array_at(&self, count) != nullptr && *array_at(&self, count) == count);
 
 	array_free(&self);
 }
 
-// Expects 'array_push_back' to push specified number of entries
-TEST(array_push_back_stress_2)
+// Expects 'FOR_EACH' to print every entry inserted
+TEST(array_append)
 {
-	size_t stress_size = 100000000;
 
 	struct Array self = {0};
 
 	ASSERT(array_init(&self, 4));
 
-	for (size_t i = 0; i <= stress_size; ++i) {
-		ASSERT(array_push_back(&self, (int)i) != nullptr);
-	}
+	int array[64] = {0};
+	array[0] = 1;
+	array[63] = 64;
 
-	ASSERT(*array_at(&self, stress_size) == stress_size);
+	ASSERT(array_append(&self, array, 64));
 
+	ASSERT(array_at(&self, 0) != nullptr && *array_at(&self, 0) == 1);
+	ASSERT(array_at(&self, 63) != nullptr && *array_at(&self, 63) == 64);
+                 
 	array_free(&self);
 }
 
 // Expects 'FOR_EACH' to print every entry inserted
 TEST(array_for_each)
 {
-	size_t count = 100000000;
 
 	struct Array self = {0};
 
 	ASSERT(array_init(&self, 4));
 
-	for (size_t i = 0; i <= count; ++i) {
-		ASSERT(array_push_back(&self, (int)i) != nullptr);
+	ASSERT(array_push_back(&self, 1) != nullptr);
+	ASSERT(array_push_back(&self, 2) != nullptr);
+	ASSERT(array_push_back(&self, 3) != nullptr);
+
+	FOR_EACH(int *, i, self) {
+		*i += 3;
+	}
+
+	for(size_t i = 0; i < self.length; ++i) {
+		ASSERT(self.ptr[i] == (i + 4));
 	}
                  
 	array_free(&self);

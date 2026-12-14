@@ -13,8 +13,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define TEST(name) void test_##name(void)
-
 #define ASSERT(expr) do {                              \
     if (!(expr)) {                                   \
         fprintf(stderr,                              \
@@ -29,8 +27,28 @@
 #define ASSERT_NOT_NULL(expr) ASSERT(expr != nullptr)
 #define ASSERT_NULL(expr) ASSERT(expr == nullptr)
 
+struct TestCase
+{
+    const char *name;
+    void (*func)(void);
+    struct TestCase *next;
+};
 
-#define RUN_TEST(name) do {                          \
-    test_##name();                                   \
-    printf("[PASS]\t%s\n", #name);                     \
-} while (0)
+void test_register(struct TestCase *test);
+
+#define TEST(id)                                      \
+    static void test_##id(void);                      \
+                                                      \
+    static struct TestCase test_case_##id = {         \
+        .name = #id,                                  \
+        .func = test_##id,                            \
+        .next = nullptr,                              \
+    };                                                \
+                                                      \
+    __attribute__((constructor))                      \
+    static void register_##id(void)                   \
+    {                                                 \
+        test_register(&test_case_##id);               \
+    }                                                 \
+                                                      \
+    static void test_##id(void)

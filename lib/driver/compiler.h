@@ -12,4 +12,4 @@ struct CompilerContext
 	// struct Diagnostics diagnostics;
 };
 
-extern void compiler_run(int argc, const char *argv[]);
+extern bool compiler_run(int argc, const char *argv[]);

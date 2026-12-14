@@ -32,7 +32,7 @@ static bool compiler_compile_modules(struct CompilerContext *self);
 static bool compiler_emit_output(struct CompilerContext *self);
 
 
-extern void compiler_run(int argc, const char *argv[])
+extern bool compiler_run(int argc, const char *argv[])
 {
 	printf("* initializing\n");
 
@@ -64,6 +64,8 @@ cleanup:
 	compiler_cleanup(&self);
 
 	module_array_free(&self.modules);
+
+	return true;
 }
 
 static bool compiler_init(struct CompilerContext *self)

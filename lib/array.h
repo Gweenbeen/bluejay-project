@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "tmemory.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
@@ -21,7 +22,7 @@ static bool array_init(struct Array *self, size_t initial_capacity)
 	self->length = 0;
 	self->capacity = (initial_capacity > 0) ? initial_capacity : ARRAY_DEFAULT_CAPACITY;
 
-	self->ptr = malloc(sizeof(int) * self->capacity);
+	self->ptr = MALLOC(sizeof(int) * self->capacity);
 
 	if (self->ptr == nullptr) {
 		return false;
@@ -34,7 +35,7 @@ static bool array_init(struct Array *self, size_t initial_capacity)
 static void array_free(struct Array *self)
 {
 	if (self->ptr != nullptr) {
-		free(self->ptr);
+		FREE(self->ptr);
 	}
 
 	self->ptr = nullptr;
@@ -67,7 +68,7 @@ static bool array_reserve(struct Array *self, size_t new_capacity)
 		return true;
 	}
 
-	int *new_ptr = realloc(self->ptr, sizeof(int) * new_capacity);
+	int *new_ptr = REALLOC(self->ptr, sizeof(int) * new_capacity);
 
 	if (new_ptr == nullptr) {
 		return false;
@@ -80,25 +81,43 @@ static bool array_reserve(struct Array *self, size_t new_capacity)
 	return true;
 }
 
-static int *array_push_back(struct Array *self, int *item)
+static int *array_push_back_ptr(struct Array *self, int *item)
 {
+	int *nitem = item;
+
 	if (self->length >= self->capacity) {
 		if (!array_reserve(self, self->capacity * 2)) {
 			return nullptr;
 		}
 	}
 
-	int *nitem = item;
 	if (!array_place(self, self->length, nitem)) {
 		return nullptr;
 	}
 
 	++self->length;
 
-	return &(self->ptr[self->length]);
+	return &(self->ptr[self->length - 1]);
 }
 
-static int *array_push_back_obj(struct Array *self, int item)
+static int *array_push_back(struct Array *self, int item)
 {
-	return array_push_back(self, &item);
+	return array_push_back_ptr(self, &item);
 }
+
+static bool array_append(struct Array *self, int *items, size_t length)
+{
+	for (size_t i = 0; i < length; ++i) {
+		if (!array_push_back_ptr(self, &(items[i]))) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
+#define FOR_EACH(T__, iter__, arr__) \
+	for (T__ iter__ = arr__.ptr; iter__ < &(arr__.ptr[arr__.length]); ++iter__)
+
+#define FOR_EACH_PTR(T__, iter__, arr__) \
+	for (T__ iter__ = arr__->ptr; iter__ < &(arr__->ptr[arr__->length]); ++iter__)
