@@ -1,15 +1,12 @@
-// compiler.h - Compilation context
+// Copyright (c) 2026 Justin Wallace
+// compiler.h - Compiler entry point
+
 #pragma once
 
-#include "driver/options.h"
-#include "driver/module.h"
-
+// CompilerContext :: Application-wide compilation context
 struct CompilerContext
 {
-	struct Options options;
-	struct ModuleArray modules;
-
-	// struct Diagnostics diagnostics;
+	//
 };
 
 extern bool compiler_run(int argc, const char *argv[]);

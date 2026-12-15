@@ -18,11 +18,6 @@ add_library(bjclib
 	STATIC
 		lib/tmemory.c
 		lib/driver/compiler.c
-		lib/source/source_file.c
-		lib/lexer/lexer.c
-		lib/ast/ast.c
-		lib/parser/parser.c
-		lib/support/bump_arena.c 
 )
 
 target_include_directories(bjclib

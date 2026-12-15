@@ -1,4 +1,5 @@
-// tmemory.c
+// Copyright (c) 2026 Justin Wallace
+// tmemory.c - From tmemory.h
 
 #include "tmemory.h"
 #include <stdlib.h>
@@ -23,9 +24,7 @@ extern void libc_free(void *handle, void *ptr)
 
 extern struct AllocatorBase DEFAULT_ALLOCATOR = {
 	.handle = nullptr,
-	.b_alloc = libc_malloc,
-	.b_realloc = libc_realloc,
-	.b_free = libc_free,
+	.base_alloc = libc_malloc,
+	.base_realloc = libc_realloc,
+	.base_free = libc_free,
 };
-
-extern struct MemoryStats MEMORY_STATS = {0};

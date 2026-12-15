@@ -4,10 +4,11 @@
 #include "tmemory.h"
 #include <stddef.h>
 
-TEST(tmemory_smoke) {
+TEST(tmemory_smoke)
+{
 	struct AllocatorBase self = {0};
 	self.handle = nullptr;
-	self.b_alloc = nullptr;
-	self.b_realloc = nullptr;
-	self.b_free = nullptr;
+	self.base_alloc = nullptr;
+	self.base_realloc = nullptr;
+	self.base_free = nullptr;
 }

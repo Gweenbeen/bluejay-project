@@ -3,6 +3,13 @@
 #include "test.h"
 #include "array.h"
 #include <stddef.h>
+#include <string.h>
+
+struct Array
+{
+	ARRAY_DEFINE_IMPL(int);
+};
+ARRAY_DEFINE(struct Array, array, int);
 
 // Smoke test
 TEST(array_smoke)
@@ -224,6 +231,25 @@ TEST(array_push_back_stress)
 	array_free(&self);
 }
 
+// Expects 'array_push_back' to push a literal
+TEST(array_pop_back)
+{
+	struct Array self = {0};
+
+	ASSERT(array_init(&self, 4));
+
+	ASSERT(array_push_back(&self, 100) != nullptr);
+
+	int *n = array_at(&self, 1);
+	ASSERT(n != nullptr);
+
+	ASSERT(array_pop_back(&self) == n);
+	ASSERT(array_pop_back(&self) == nullptr);
+	ASSERT(array_pop_back(&self) == nullptr);
+
+	array_free(&self);
+}
+
 // Expects 'FOR_EACH' to print every entry inserted
 TEST(array_append)
 {
@@ -266,3 +292,92 @@ TEST(array_for_each)
                  
 	array_free(&self);
 }
+
+struct CharArray
+{
+	ARRAY_DEFINE_IMPL(char);
+};
+ARRAY_DEFINE(struct CharArray, char_array, char);
+
+TEST(array_char_array_growth)
+{
+    struct CharArray self = {0};
+    ASSERT(char_array_init(&self, 4));
+
+    const char values[] = "Hello world";
+
+    for (size_t i = 0; i < sizeof(values); ++i) {
+        ASSERT(char_array_push_back(&self, values[i]) != nullptr);
+    }
+
+    ASSERT(self.length == sizeof(values));
+    ASSERT(memcmp(self.ptr, values, sizeof(values)) == 0);
+
+    char_array_free(&self);
+}
+
+struct Object
+{
+    int id;
+    double value;
+    char name[64];
+};
+
+struct ObjectArray
+{
+	ARRAY_DEFINE_IMPL(struct Object);
+};
+ARRAY_DEFINE(struct ObjectArray, object_array, struct Object);
+
+TEST(array_object_array_growth)
+{
+    struct ObjectArray self = {0};
+    ASSERT(object_array_init(&self, 4));
+
+    for (int i = 0; i < 100; ++i) {
+        struct Object obj = {
+            .id = i,
+            .value = i * 0.5,
+            .name = "Example",
+        };
+
+        ASSERT(object_array_push_back(&self, obj) != nullptr);
+    }
+
+    ASSERT(self.length == 100);
+
+    for (int i = 0; i < 100; ++i) {
+        struct Object *obj = object_array_at(&self, i);
+
+        ASSERT(obj != nullptr);
+        ASSERT(obj->id == i);
+        ASSERT(obj->value == i * 0.5);
+        ASSERT(strcmp(obj->name, "Example") == 0);
+    }
+
+    object_array_free(&self);
+}
+
+// struct SomeObject
+// {
+// 	char string[64];
+// 	long long number;
+// };
+
+// struct SomeObjectArray
+// {
+// 	ARRAY_DEFINE_IMPL(struct SomeObject);
+// };
+// ARRAY_DEFINE(struct SomeObjectArray, some_object_array, struct SomeObject);
+
+// TEST(array_generate)
+// {
+// 	struct SomeObjectArray self = {0};
+
+// 	ASSERT(some_object_array_init(&self, 4));
+
+// 	ASSERT(self.length == 0);
+// 	ASSERT(self.capacity == 4);
+
+// 	some_object_array_free(&self);
+// }
