@@ -10,9 +10,11 @@
 // CompilerContext :: Application-wide compilation context
 struct CompilerContext
 {
+	struct IdentifierTable identifiers;
+	struct KeywordMap keyword_map;
+
 	struct Options options;
 	struct ModuleArray modules;
-	struct IdentifierTable identifiers;
 };
 
 extern bool compiler_run(int argc, const char *argv[]);

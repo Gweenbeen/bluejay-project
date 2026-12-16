@@ -16,6 +16,7 @@ static constexpr size_t SLOT_MAP_DEFAULT_CAPACITY = 64;
 static constexpr float SLOT_MAP_LOAD_FACTOR = 0.75f;
 static constexpr uint32_t IDENTIFIER_TABLE_SENTINEL = 0;
 
+static size_t identifier_table_length(const struct IdentifierTable *self);
 static bool identifier_table_exceeded_load_factor(const struct IdentifierTable *self);
 
 
@@ -49,7 +50,11 @@ extern void string_buffer_free(struct StringBuffer *self)
 	self->capacity = 0;
 }
 
-extern bool string_buffer_append(struct StringBuffer *self, const char *string, size_t length, uint32_t *offset)
+extern bool string_buffer_append(
+	struct StringBuffer *self, 
+	const char *string, 
+	size_t length, 
+	uint32_t *offset)
 {
 	assert(self != nullptr);
 
@@ -140,7 +145,9 @@ extern bool identifier_info_array_grow(struct IdentifierInfoArray *self, size_t 
 		return true;
 	}
 
-	struct IdentifierInfo *new_ptr = REALLOC(self->ptr, sizeof(struct IdentifierInfo) * new_capacity);
+	struct IdentifierInfo *new_ptr = REALLOC(
+		self->ptr, 
+		sizeof(struct IdentifierInfo) * new_capacity);
 
 	if (new_ptr == nullptr) {
 		return false;
@@ -160,6 +167,7 @@ extern bool identifier_info_array_push_back(struct IdentifierInfoArray *self, st
 	struct IdentifierInfo nitem = *item;
 
 	if (self->length >= self->capacity) {
+		// Multiply capacity by 2
 		if (!identifier_info_array_grow(self, self->capacity * 2)) {
 			return false;
 		}
@@ -185,7 +193,10 @@ extern bool slot_map_init(struct SlotMap *self, size_t capacity)
 		return false;
 	}
 
-	memset(self->ptr, 0, sizeof(uint32_t) * self->capacity);
+	memset(
+		self->ptr,
+		0, 
+		sizeof(uint32_t) * self->capacity);
 
 	return true;
 }
@@ -249,7 +260,10 @@ extern void identifier_table_free(struct IdentifierTable *self)
 	string_buffer_free(&self->strings);
 }
 
-extern uint32_t identifier_table_insert(struct IdentifierTable *self, const char *string, size_t length)
+extern uint32_t identifier_table_insert(
+	struct IdentifierTable *self, 
+	const char *string, 
+	size_t length)
 {
 	assert(self != nullptr);
 
@@ -264,7 +278,12 @@ extern uint32_t identifier_table_insert(struct IdentifierTable *self, const char
 		{
 			uint32_t offset = 0;
 
-			if (!string_buffer_append(&self->strings, string, length, &offset)) {
+			if (!string_buffer_append(
+					&self->strings, 
+					string, 
+					length, 
+					&offset)
+			) {
 				return 0;
 			}
 
@@ -288,11 +307,12 @@ extern uint32_t identifier_table_insert(struct IdentifierTable *self, const char
 		}
 
 		struct IdentifierInfo *e = &(self->identifiers.ptr[id]);
+		
+		const char *existing = string_buffer_at_offset(&self->strings, e->offset);
 
-		if (
-			e->hash == hash &&
+		if (e->hash == hash &&
 			e->length == length &&
-			memcmp(string_buffer_at_offset(&self->strings, e->offset), string, length) == 0
+			memcmp(existing, string, length) == 0
 		) {
 			return id;
 		}
@@ -319,7 +339,7 @@ extern bool identifier_table_rehash(struct IdentifierTable *self, size_t new_cap
 		return false;
 	}
 
-	for (size_t id = 1; id < self->identifiers.length; ++id)
+	for (size_t id = 0; id < self->identifiers.length; ++id)
 	{
 		struct IdentifierInfo *item = &(self->identifiers.ptr[id]);
 		
@@ -339,18 +359,17 @@ extern bool identifier_table_rehash(struct IdentifierTable *self, size_t new_cap
 	return true;
 }
 
-extern uint32_t identifier_table_intern(struct IdentifierTable *self, const char *string, size_t length)
+extern uint32_t identifier_table_intern(
+	struct IdentifierTable *self, 
+	const char *string, 
+	size_t length)
 {
 	assert(self != nullptr);
 
 	if (identifier_table_exceeded_load_factor(self))
 	{
-		if (!identifier_info_array_grow(&self->identifiers, self->identifiers.capacity * 2)) {
-			return false;
-		}
-
 		if (!identifier_table_rehash(self, self->slots.capacity * 2)) {
-			return false;
+			return 0;
 		}
 	}
 
@@ -361,34 +380,58 @@ extern const char *identifier_table_to_string(const struct IdentifierTable *self
 {
 	assert(self != nullptr);
 
-	if (id == 0 || id >= self->identifiers.length) {
-		return nullptr;
+	if (id > 0 && 
+		id <= identifier_table_length(self)
+	) {
+		return string_buffer_at_offset(&self->strings, self->identifiers.ptr[id].offset);
 	}
 
-	return string_buffer_at_offset(&self->strings, self->identifiers.ptr[id].offset);
+	return nullptr;
 }
 
+extern bool identifier_table_populate_keywords(struct IdentifierTable *self, struct KeywordMap *keywords)
+{
+	assert(self != nullptr);
+
+	uint32_t id = 0;
+
+	#define DEFINE_KEYWORD(name, t) \
+		id = identifier_table_intern(self, #name, sizeof(#name) - 1); \
+		if (id == 0) { \
+			return false; \
+		} \
+		keywords->kinds[id] = TOKEN_##t; \
+
+	#include "driver/token_defines.h" 
+	#undef DEFINE_KEYWORD
+
+	return true;
+}
+
+extern bool keyword_map_init(struct KeywordMap *self)
+{
+	for (size_t i = 0; i < TOKEN_KIND_LENGTH; ++i) {
+		self->kinds[i] = TOKEN_UNKNOWN;
+	}
+
+	return true;
+}
+
+static size_t identifier_table_length(const struct IdentifierTable *self)
+{
+	return self->identifiers.length - 1;
+}
 
 static bool identifier_table_exceeded_load_factor(const struct IdentifierTable *self)
 {
 	assert(self != nullptr);
 
-	if (((float)self->identifiers.length / (float)self->identifiers.capacity) >= SLOT_MAP_LOAD_FACTOR) {
+	float load = 
+		((float)identifier_table_length(self) / (float)self->slots.capacity);
+
+	if (load >= SLOT_MAP_LOAD_FACTOR) {
 		return true;
 	}
+
 	return false;
-}
-
-extern bool identifier_table_populate_keywords(struct IdentifierTable *self)
-{
-	assert(self != nullptr);
-
-	#define DEFINE_TOKEN(name, t) \
-		uint32_t id = identifier_table_intern(self, #name, strlen(TOKEN_##name)); \
-
-	#include "driver/builtin_keywords.h"
-
-	#undef DEFINE_TOKEN
-
-	return true;
 }

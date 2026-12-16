@@ -3,6 +3,7 @@
 
 #include "test.h"
 #include "driver/identifier_table.h"
+#include "driver/token_kinds.h"
 #include <string.h>
 #include <time.h>
 
@@ -172,19 +173,23 @@ TEST(identifier_table_regrow)
 	// ASSERT(self.identifiers.capacity == 128);
 	// ASSERT(self.identifiers.capacity == self.slots.capacity);
 
-	size_t count = 0;
-	for (size_t i = 0; i < self.identifiers.capacity; ++i) {
-		if (self.slots.ptr[i] == 0) {
-			continue;
-		}
+	// size_t count = 0;
+	// for (size_t i = 1; i < self.slots.capacity - 1; ++i) {
+	// 	if (self.slots.ptr[i] == 0) {
+	// 		continue;
+	// 	}
 
-		// printf("slot %zu = %03u: %s\n", i, self.slots.ptr[i], identifier_table_to_string(&self, self.slots.ptr[i]));
-		++count;
-	}
+	// 	// printf("slot %zu = %03u: %s\n", i, self.slots.ptr[i], identifier_table_to_string(&self, self.slots.ptr[i]));
+	// 	++count;
+	// }
 
-	ASSERT(count == entries);
+		printf("%zu vs %zu\n", self.identifiers.length - 1, entries);
 
-		ASSERT(identifier_table_intern(&self, "Hello", 5) == identifier_table_intern(&self, "Hello", 5));
+
+	ASSERT(self.identifiers.length - 1 == entries);
+
+
+	ASSERT(identifier_table_intern(&self, "Hello", 5) == identifier_table_intern(&self, "Hello", 5));
 
 
 	// printf("total %zu\n", count);
@@ -192,20 +197,35 @@ TEST(identifier_table_regrow)
 	identifier_table_free(&self);
 }
 
+TEST(keyword_map)
+{
+	struct KeywordMap self = {0};
+	ASSERT(keyword_map_init(&self));
+
+	for (size_t i = 0; i < TOKEN_KIND_LENGTH; ++i) {
+		// printf("%zu = %s\n", i, token_kind_to_string((enum TokenKind)i));
+	}
+
+}
+
 TEST(identifier_table_keywords)
 {
 	struct IdentifierTable self = {0};
-
 	ASSERT(identifier_table_init(&self));
 
-	ASSERT(identifier_table_populate_keywords(&self));
+	struct KeywordMap kw_map = {0};
+	ASSERT(keyword_map_init(&kw_map));
 
-	for (size_t i = 0; i < self.identifiers.capacity; ++i) {
-		if (self.slots.ptr[i] == 0) {
-			continue;
-		}
+	ASSERT(identifier_table_populate_keywords(&self, &kw_map));
 
-		printf("slot %zu = %03u: %s\n", i, self.slots.ptr[i], identifier_table_to_string(&self, self.slots.ptr[i]));
+	// printf("token! %s\n", identifier_table_to_string_token(&self, TOKEN_KW_IF));
+
+	for (size_t i = 0; i < TOKEN_KIND_LENGTH; ++i)
+	{
+		const char *str = identifier_table_to_string(&self, i);
+		const char *tok = token_kind_to_string(kw_map.kinds[i]);
+
+		printf("%u : %s == %s\n", self.slots.ptr[i], str, tok);
 	}
 
 	identifier_table_free(&self);

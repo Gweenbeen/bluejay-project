@@ -15,19 +15,12 @@
 struct Token
 {
 	enum TokenKind kind;
-	enum TokenKind
-	{
-		TOKEN_UNKNOWN,
 
-		TOKEN_IDENTIFIER,
-		TOKEN_STRING_LITERAL,
-		TOKEN_NUMERIC_LITERAL,
-		TOKEN_COMMENT,
-		TOKEN_EOF = -1, 
-	} kind;
-
-	uint32_t ident_id;
+	uint32_t string_id;
 	uint32_t source_loc;
+
+	uint32_t offset;
+	uint32_t length;
 };
 
 struct TokenStream
@@ -112,7 +105,7 @@ static bool token_stream_expect(struct TokenStream *self, enum TokenKind kind)
 
 	printf("token %03d = %s\n", 
 		tok->kind,
-		identifier_table_to_string(table, tok->ident_id)
+		identifier_table_to_string(table, tok->string_id)
 	);
 }
 

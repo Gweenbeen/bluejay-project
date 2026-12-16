@@ -3,9 +3,18 @@
 
 #pragma once
 
-enum TokenKinds
+#include <stddef.h>
+
+enum TokenKind
 {
-	#define BUILTIN_KEYWORD(name, t) TOKEN_##t, 
-	#include "driver/builtin_keywords.h"
-	#undef BUILTIN_KEYWORD
+	#define DEFINE_TOKEN(name, t) TOKEN_##t, 
+	#include "driver/token_defines.h"
+	#undef DEFINE_TOKEN
+
+	TOKEN_KIND_LENGTH,
 };
+
+extern const char *token_kind_to_string(enum TokenKind kind);
+
+// extern int token_kinds[];
+// extern size_t token_kinds_length;

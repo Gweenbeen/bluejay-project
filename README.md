@@ -1,15 +1,12 @@
 Overview document of the Bluejay Compiler.
 
 The Bluejay Toolchain features
-* Bluejay Compiler
-* Bluejay JIT Interpreter
-* Bluejay Assembler
-* Bluejay Build System
 
-TODO:
-* create testing framework
-* create tests
-* recreate library
+# Status
+| Feature | Status | Description
+|---|---|---|
+| String Interner | Stable | Awaiting tests
+| Options Parsing | Todo | 
 
 # Features
 ## Variables

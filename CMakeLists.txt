@@ -19,6 +19,7 @@ add_library(bjclib
 		lib/support/tmemory.c
 		lib/driver/compiler.c
 		lib/driver/identifier_table.c
+		lib/driver/token_kinds.c
 		lib/source/source.c
 		lib/lexer/lexer.c
 )
