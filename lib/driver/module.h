@@ -5,7 +5,7 @@
 
 #include "support/array.h"
 #include "source/source.h"
-#include "token/token.h"
+#include "lexer/token.h"
 
 // Module :: Compilation unit
 struct Module

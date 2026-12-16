@@ -2,9 +2,10 @@
 // lexer.c - From lexer.h
 
 #include "lexer/lexer.h"
-#include "token/token.h"
+#include "lexer/token.h"
 #include "source/source.h"
 #include "source/source_cursor.h"
+#include "driver/identifier_table.h"
 #include <assert.h>
 #include <string.h>
 #include <stdio.h>
@@ -13,13 +14,7 @@
 #include <ctype.h>
 
 // token_make :: Creates a struct Token
-static struct Token token_make(struct Lexer *self, size_t start, enum TokenKind kind);
-
-// keywords :: String-array representation of all language keywords
-static constexpr const char keywords[];
-
-// keyword_exists :: If keyword exists, return position of word in 'keywords[]', -1 if false
-static int keyword_exists(const char *start, size_t length);
+static struct Token token_make(struct Lexer *self, uint32_t ident_id, enum TokenKind kind);
 
 // skip_whitespace :: Skips all whitespace characters
 static void skip_whitespace(struct Lexer *self);
@@ -43,23 +38,23 @@ static struct Token next_numeric_literal(struct Lexer *self);
 static struct Token next_symbol_or_operator(struct Lexer *self);
 
 
-extern bool lexer_run(struct Source *source, struct TokenStream *tokens)
+extern bool lexer_run(struct IdentifierTable *table, struct Source *source, struct TokenStream *tokens)
 {
 	assert(source != nullptr);
 	assert(tokens != nullptr);
 
 	struct Lexer self = {
+		.table = table,
 		.cursor = source_cursor_make(source),
 		.tokens = tokens,
 	};
 
-	for (struct Token tok = {0}; tok.kind != TOKEN_EOF;)
-	{
-		tok = next_token(&self);
+	struct Token tok = {0};
 
-		if (tok.kind == TOKEN_UNKNOWN) {
-			LOG_ERROR("Warning: Unknown Token detected");
-		}
+	while (source_cursor_current(&self.cursor) != '\0')
+	{
+		skip_whitespace(&self);
+		tok = next_token(&self);
 
 		token_stream_push_back(self.tokens, tok);
 	}
@@ -67,62 +62,17 @@ extern bool lexer_run(struct Source *source, struct TokenStream *tokens)
 	return true;
 }
 
-static constexpr const char keywords[] = {
 
-#define DEFINE_TOKEN(x, y) #x "\0"
-#include "token/token_kinds.h"
-#undef DEFINE_TOKEN
-
-};
-
-static int keyword_exists(const char *start, size_t length)
-{
-	assert(start != nullptr);
-
-	if (length == 0) {
-		return -1;
-	}
-
-	size_t index = 0;
-	for (size_t i = 0; keywords[index] != '\0'; ++i) {
-		if (length == strlen(&(keywords[index])) && strncmp(&(keywords[index]), start, length) == 0) {
-			return i;
-		}
-
-		while (keywords[index] != '\0') {
-			++index;
-		}
-		++index;
-	}
-
-	return -1;
-}
-
-static struct Token token_make(struct Lexer *self, size_t start, enum TokenKind kind)
+static struct Token token_make(struct Lexer *self, uint32_t ident_id, enum TokenKind kind)
 {
 	assert(self != nullptr);
 
 	return (struct Token){
 		.kind = kind,
-		.symbol_id = 0,
+		.ident_id = ident_id,
 		.source_loc = 0,
 	};
 }
-
-// extern void lexer_run(struct Lexer *self, struct TokenStream *tokens, struct SourceFile *file)
-// {
-	// printf("doing things...\n"); 
-// 
-	// self->tokens = tokens;
-// 
-	// source_cursor_init(&self->cursor, file);
-// 
-	// struct Token tok = {0};
-	// while (tok.kind != TOKEN_EOF) {
-		// tok = next_token(self);
-		// token_stream_push_back(self->tokens, tok);
-	// }
-// }
 
 static void skip_whitespace(struct Lexer *self)
 {
@@ -155,14 +105,14 @@ static struct Token next_token(struct Lexer *self)
 	}
 
 	// String literal
-	if (source_cursor_is(&self->cursor, '\"')) {
-		return next_string_literal(self);
-	}
+	// if (source_cursor_is(&self->cursor, '\"')) {
+	// 	return next_string_literal(self);
+	// }
 
 	// Numeric literal
-	if (isdigit(source_cursor_current(&self->cursor))) {
-		return next_numeric_literal(self);
-	}
+	// if (isdigit(source_cursor_current(&self->cursor))) {
+	// 	return next_numeric_literal(self);
+	// }
 
 	// Either symbol, operator, or UNDEFINED
 	return next_symbol_or_operator(self);
@@ -188,13 +138,12 @@ static struct Token next_keyword_or_identifier(struct Lexer *self)
 		source_cursor_advance(&self->cursor);
 	}
 
-	int kw = keyword_exists(&(self->cursor.source->ptr[start]), self->cursor.current - start);
+	const char *string = source_cursor_at(&self->cursor, start);
+	size_t length = self->cursor.current - start;
 
-	if (kw != -1) {
-		kind = kw;
-	}
+	uint32_t ident_id = identifier_table_intern(self->table, string, length);
 
-	return token_make(self, start, kind);
+	return token_make(self, ident_id, ident_id);
 }
 
 static struct Token next_string_literal(struct Lexer *self)
@@ -544,9 +493,14 @@ static struct Token next_symbol_or_operator(struct Lexer *self)
 	assert(self != nullptr);
 
 	size_t start = self->cursor.current;
-	enum TokenKind kind = symbol_kind(self, start);
+	enum TokenKind kind = 0;
 
 	source_cursor_advance(&self->cursor);
 
-	return token_make(self, start, kind);
+	const char *string = source_cursor_at(&self->cursor, start);
+	size_t length = self->cursor.current - start;
+
+	uint32_t ident_id = identifier_table_intern(self->table, string, length);
+
+	return token_make(self, ident_id, 0);
 }

@@ -2,8 +2,13 @@
 
 add_executable(bjctest
 	test.c
-	test_array.c
-	test_tmemory.c
+	support/test_array.c
+	support/test_tmemory.c
+	driver/test_identifier_table.c
 )
 
 target_link_libraries(bjctest PRIVATE bjclib)
+
+target_include_directories(bjclib
+	PUBLIC ${CMAKE_SOURCE_DIR}/test
+)

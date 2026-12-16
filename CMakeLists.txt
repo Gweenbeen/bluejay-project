@@ -16,8 +16,11 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 
 add_library(bjclib
 	STATIC
-		lib/tmemory.c
+		lib/support/tmemory.c
 		lib/driver/compiler.c
+		lib/driver/identifier_table.c
+		lib/source/source.c
+		lib/lexer/lexer.c
 )
 
 target_include_directories(bjclib
@@ -27,7 +30,6 @@ target_include_directories(bjclib
 add_executable(${PROJECT_NAME}
 	lib/main.c
 )
-
 
 target_link_libraries(${PROJECT_NAME}
 	PRIVATE bjclib

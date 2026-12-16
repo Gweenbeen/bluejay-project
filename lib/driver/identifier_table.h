@@ -5,165 +5,58 @@
 
 #include "support/hash.h"
 #include "support/tmemory.h"
-#include <assert.h>
-#include <string.h>
 #include <stddef.h>
 #include <stdint.h>
 
-static constexpr size_t STRING_BUFFER_DEFAULT_CAPACITY = 512;
-
-// Regrowable buffer of char
 struct StringBuffer
 {
 	char *ptr;
-
 	size_t length;
 	size_t capacity;
 };
 
-struct SlotMap
-{
-	uint32_t *items;
-	size_t capacity;
-};
-
-// Flat array of offsets
-struct IdentifierEntry
+struct IdentifierInfo
 {
 	uint32_t hash;
 	uint32_t offset;
 	uint32_t length;
 };
 
-struct IdentifierTable
+struct IdentifierInfoArray
 {
-	struct IdentifierEntry *items;
+	struct IdentifierInfo *ptr;
 	size_t length;
 	size_t capacity;
-
-	struct StringBuffer strings;
-	struct SlotMap ids;
 };
 
-static bool string_buffer_init(struct StringBuffer *self);
-static void string_buffer_free(struct StringBuffer *self);
-static bool string_buffer_append(struct StringBuffer *self, char *string, size_t length);
-static bool slot_map_init(struct SlotMap *self);
-static void slot_map_free(struct SlotMap *self);
-static void slot_map_rehash(struct SlotMap *self, uint32_t offset);
-static bool identifier_table_init(struct IdentifierTable *self);
-static void identifier_table_free(struct IdentifierTable *self);
-static uint32_t identifier_table_insert(struct IdentifierTable *self, const char *string, size_t length);
-static const char *identifier_table_to_string(struct IdentifierTable *self, uint32_t index);
-
-
-static bool identifier_table_init(struct IdentifierTable *self)
+struct SlotMap
 {
-	assert(self != nullptr);
+	uint32_t *ptr;
+	size_t capacity;
+};
 
-	self->length = 0;
-	self->capacity = 64;
-
-	self->items = MALLOC(sizeof(struct IdentifierEntry) * self->capacity);
-
-	if (self->items == nullptr) {
-		return false;
-	}
-
-	memset(self->items, 0, sizeof(struct IdentifierEntry) * self->capacity);
-
-	return true;
-}
-
-static void identifier_table_free(struct IdentifierTable *self)
+struct IdentifierTable
 {
-	assert(self != nullptr);
+	struct IdentifierInfoArray identifiers;
+	struct SlotMap slots;
+	struct StringBuffer strings;
+};
 
-	if (self->items != nullptr) {
-		free(self->items);
-	}
-
-	self->items = nullptr;
-	self->length = 0;
-	self->capacity = 0;
-}
-
-static uint32_t identifier_table_intern(struct IdentifierTable *self, const char *string, size_t length)
-{
-	struct IdentifierEntry e = {
-		.hash = 0,
-		.offset = 67,
-		.length = length,
-	};
-
-	self->items[self->length] = e;
-
-	++self->length;
-
-	return 0;
-}
-
-static uint32_t identifier_table_insert(struct IdentifierTable *self, const char *string, size_t length);
-static bool identifier_table_populate(struct IdentifierTable *self);
-static const char *identifier_table_to_string(struct IdentifierTable *self, uint32_t index);
-
-static bool string_buffer_init(struct StringBuffer *self)
-{
-	assert(self != nullptr);
-
-	self->length = 0;
-	self->capacity = STRING_BUFFER_DEFAULT_CAPACITY;
-
-	self->ptr = MALLOC(self->capacity);
-
-	if (self->ptr == nullptr) {
-		return false;
-	}
-
-	return true;
-}
-static void string_buffer_free(struct StringBuffer *self)
-{
-	assert(self != nullptr);
-
-	if (self->ptr != nullptr) {
-		free(self->ptr);
-	}
-
-	self->ptr = nullptr;
-	self->length = 0;
-	self->capacity = 0;
-}
-static bool string_buffer_append(struct StringBuffer *self, char *string, size_t length)
-{
-	size_t bytes = self->length + length + 1; // Extra byte for null terminator
-
-	if (bytes >= self->length) {
-		size_t new_capacity = self->capacity * 2;
-
-		while (bytes > new_capacity) {
-			new_capacity *= 2;
-		}
-
-		char *new_ptr = REALLOC(self->ptr, new_capacity);
-
-		if (new_ptr == nullptr) {
-			return false;
-		}
-
-		self->ptr = new_ptr;
-		self->capacity = new_capacity;
-	}
-
-	memcpy(&(self->ptr[self->length]), string, length);
-
-	self->ptr[self->length + length] = '\0';
-
-	self->length += length + 1;
-
-	return true;
-}
-
-static bool slot_map_init(struct SlotMap *self);
-static void slot_map_free(struct SlotMap *self);
-static void slot_map_rehash_and_grow(struct SlotMap *self, uint32_t offset);
+extern bool string_buffer_init(struct StringBuffer *self, size_t capacity);
+extern void string_buffer_free(struct StringBuffer *self);
+extern bool string_buffer_append(struct StringBuffer *self, const char *string, size_t length, uint32_t *offset);
+extern const char *string_buffer_at_offset(const struct StringBuffer *self, uint32_t offset);
+extern bool identifier_info_array_init(struct IdentifierInfoArray *self, size_t capacity);
+extern void identifier_info_array_free(struct IdentifierInfoArray *self);
+extern bool identifier_info_array_grow(struct IdentifierInfoArray *self, size_t new_capacity);
+extern bool identifier_info_array_push_back(struct IdentifierInfoArray *self, struct IdentifierInfo *item);
+extern bool slot_map_init(struct SlotMap *self, size_t capacity);
+extern void slot_map_free(struct SlotMap *self);
+extern bool slot_map_add(struct SlotMap *self, size_t index, uint32_t item);
+extern bool identifier_table_init(struct IdentifierTable *self);
+extern void identifier_table_free(struct IdentifierTable *self);
+extern uint32_t identifier_table_insert(struct IdentifierTable *self, const char *string, size_t length);
+extern bool identifier_table_rehash(struct IdentifierTable *self, size_t new_capacity);
+extern uint32_t identifier_table_intern(struct IdentifierTable *self, const char *string, size_t length);
+extern const char *identifier_table_to_string(const struct IdentifierTable *self, uint32_t id);
+extern bool identifier_table_populate_keywords(struct IdentifierTable *self);

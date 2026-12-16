@@ -6,19 +6,17 @@
 #include "support/array.h"
 #include "support/common.h"
 #include "source/source.h"
+#include "driver/identifier_table.h"
+#include "driver/token_kinds.h"
 #include <stddef.h>
 #include <stdint.h>
 
 // Token :: Lexical token to be used for parsing
 struct Token
 {
-	// What kind of token
+	enum TokenKind kind;
 	enum TokenKind
-	{	
-	#define DEFINE_TOKEN(name, t) t, 
-	#include "token/token_kinds.h"
-	#undef DEFINE_TOKEN
-
+	{
 		TOKEN_UNKNOWN,
 
 		TOKEN_IDENTIFIER,
@@ -28,7 +26,7 @@ struct Token
 		TOKEN_EOF = -1, 
 	} kind;
 
-	uint32_t symbol_id;
+	uint32_t ident_id;
 	uint32_t source_loc;
 };
 
@@ -38,9 +36,6 @@ struct TokenStream
 };
 ARRAY_DEFINE_IMPL(struct TokenStream, token_stream, struct Token);
 
-
-
-/*
 static struct Token *token_stream_current(struct TokenStream *self);
 static enum TokenKind token_stream_peek(struct TokenStream *self);
 static enum TokenKind token_stream_prev(struct TokenStream *self);
@@ -49,7 +44,7 @@ static void token_stream_rewind(struct TokenStream *self);
 static bool token_stream_is(struct TokenStream *self, enum TokenKind kind);
 static bool token_stream_expect(struct TokenStream *self, enum TokenKind kind);
 
-
+/*
 static struct Token *token_stream_current(struct TokenStream *self)
 {
 	return &(self->ptr[self->current]);
@@ -101,8 +96,9 @@ static bool token_stream_expect(struct TokenStream *self, enum TokenKind kind)
 	}
 	return false;
 }
+*/
 
-[[maybe_unused]] static void token_print(struct Token *tok)
+[[maybe_unused]] static void token_print(struct IdentifierTable *table, struct Token *tok)
 {
 	if (tok == nullptr) {
 		printf("No token!\n");
@@ -114,17 +110,15 @@ static bool token_stream_expect(struct TokenStream *self, enum TokenKind kind)
 		return;
 	}
 
-	printf("token %03d = %.*s\n", 
+	printf("token %03d = %s\n", 
 		tok->kind,
-		(int)tok->source.length, 
-		tok->source.ptr
+		identifier_table_to_string(table, tok->ident_id)
 	);
 }
 
-[[maybe_unused]] static void token_stream_print_tokens(struct TokenStream *tokens)
+[[maybe_unused]] static void token_stream_print_tokens(struct IdentifierTable *table, struct TokenStream *tokens)
 {
-	ARRAY_FOR_EACH_PTR (struct Token *, i, tokens) {
-		token_print(i);
+	FOR_EACH_PTR (struct Token *, i, tokens) {
+		token_print(table, i);
 	}
 }
-*/

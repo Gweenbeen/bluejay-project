@@ -1,7 +1,6 @@
 // test.c - Testing entry point
 
 #include "test.h"
-#include "array.h"
 #include <stdio.h>
 #include <stdarg.h>
 

@@ -1,12 +1,16 @@
 // Copyright (c) 2026 Justin Wallace
-// source.h - 
+// source.h - Source contents
 
 #pragma once
 
-struct SourceFile
+#include <stddef.h>
+
+struct Source
 {
 	char *ptr;
 	size_t length;
 };
 
-static bool source_file_load(struct SourceFile *self)
+extern bool source_load_file(struct Source *self, const char *path);
+extern bool source_load_string(struct Source *self, const char *string, size_t length);
+extern void source_free(struct Source *self);

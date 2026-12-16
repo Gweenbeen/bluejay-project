@@ -76,3 +76,12 @@ static bool source_cursor_expect(struct SourceCursor *self, char c)
 
 	return false;
 }
+
+static const char *source_cursor_at(struct SourceCursor *self, size_t index)
+{	
+	if (index > self->source->length) {
+		return nullptr;
+	}
+
+	return &(self->source->ptr[index]);
+}
