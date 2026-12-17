@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Justin Wallace
-// token_kinds.h - Kinds of tokens
+// token_kinds.h - Token constants
 
 #pragma once
 
 #include <stddef.h>
 
+// TokenKind :: Token constants from "token_defines.h"
 enum TokenKind
 {
 	#define DEFINE_TOKEN(name, t) TOKEN_##t, 
@@ -14,7 +15,6 @@ enum TokenKind
 	TOKEN_KIND_LENGTH,
 };
 
+// Returns the name of a token as a string literal
 extern const char *token_kind_to_string(enum TokenKind kind);
-
-// extern int token_kinds[];
-// extern size_t token_kinds_length;
+extern enum TokenKind token_kind_from_string(const char *string, size_t length);

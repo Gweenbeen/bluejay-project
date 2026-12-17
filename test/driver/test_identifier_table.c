@@ -61,7 +61,7 @@ TEST(identifier_info_array)
 			continue;
 		}
 
-		printf("slot %03zu: e\n", i);
+		// printf("slot %03zu: e\n", i);
 	}
 
 	identifier_info_array_free(&self);
@@ -76,22 +76,22 @@ TEST(string_buffer)
 	uint32_t offset = 0;
 
 	string_buffer_append(&self, "Hello!", 6, &offset);
-	printf("%s\n", self.ptr + offset);
+	// printf("%s\n", self.ptr + offset);
 
 	string_buffer_append(&self, "Wawah!", 6, &offset);
-	printf("%s\n", self.ptr + offset);
+	// printf("%s\n", self.ptr + offset);
 
 	string_buffer_append(&self, "Bfffh!", 6, &offset);
-	printf("%s\n", self.ptr + offset);
+	// printf("%s\n", self.ptr + offset);
 
 	const char big_ass_string[] = "ahsdyiuihdkjlahsdkluhasioul.dhpqodhjosiuahnbdjkas,uhdgbsahjdgiuajyshsdajdsagdjhasdksjhagdlkjasgdhksja;lhds";
 
 	string_buffer_append(&self, big_ass_string, sizeof(big_ass_string) - 1, &offset);
-	printf("%s\n", self.ptr + offset);
+	// printf("%s\n", self.ptr + offset);
 
 	size_t index = 0;
 	for (size_t i = 0; self.ptr[index] != '\0'; ++i) {
-		printf("string: %s\n", &(self.ptr[index]));
+		// printf("string: %s\n", &(self.ptr[index]));
 
 		while (self.ptr[index] != '\0') {
 			++index;
@@ -183,7 +183,7 @@ TEST(identifier_table_regrow)
 	// 	++count;
 	// }
 
-		printf("%zu vs %zu\n", self.identifiers.length - 1, entries);
+		// printf("%zu vs %zu\n", self.identifiers.length - 1, entries);
 
 
 	ASSERT(self.identifiers.length - 1 == entries);
@@ -200,7 +200,7 @@ TEST(identifier_table_regrow)
 TEST(keyword_map)
 {
 	struct KeywordMap self = {0};
-	ASSERT(keyword_map_init(&self));
+	keyword_map_init(&self);
 
 	for (size_t i = 0; i < TOKEN_KIND_LENGTH; ++i) {
 		// printf("%zu = %s\n", i, token_kind_to_string((enum TokenKind)i));
@@ -214,7 +214,7 @@ TEST(identifier_table_keywords)
 	ASSERT(identifier_table_init(&self));
 
 	struct KeywordMap kw_map = {0};
-	ASSERT(keyword_map_init(&kw_map));
+	keyword_map_init(&kw_map);
 
 	ASSERT(identifier_table_populate_keywords(&self, &kw_map));
 
@@ -222,10 +222,20 @@ TEST(identifier_table_keywords)
 
 	for (size_t i = 0; i < TOKEN_KIND_LENGTH; ++i)
 	{
+		if (kw_map.kinds[i] == TOKEN_UNKNOWN) {
+			continue;
+		}
+
+		ASSERT(kw_map.kinds[i] != TOKEN_UNKNOWN);
+
 		const char *str = identifier_table_to_string(&self, i);
 		const char *tok = token_kind_to_string(kw_map.kinds[i]);
 
-		printf("%u : %s == %s\n", self.slots.ptr[i], str, tok);
+		// printf("%u : %s == %s\n", self.slots.ptr[i], str, tok);
+		ASSERT(strlen(str) == strlen(tok));
+
+		// printf("%s %s\n", str, tok);
+		ASSERT(memcmp(str, tok, self.identifiers.ptr[i].length) == 0);
 	}
 
 	identifier_table_free(&self);

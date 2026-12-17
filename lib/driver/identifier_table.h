@@ -9,6 +9,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+typedef uint32_t StringID;
+
+// StringBuffer :: Growable buffer that stores densely packed array of strings. Strings are 
+// separated by a null terminator.
 struct StringBuffer
 {
 	char *ptr;
@@ -16,13 +20,19 @@ struct StringBuffer
 	size_t capacity;
 };
 
+// IdentifierInfo :: Represents a keyword or an identifier in a StringBuffer
 struct IdentifierInfo
 {
 	uint32_t hash;
+
+	// Offset in StringBuffer
 	uint32_t offset;
+
+	// Length of string
 	uint32_t length;
 };
 
+// IdentifierInfoArray :: Contiguous array of IdentifierInfo
 struct IdentifierInfoArray
 {
 	struct IdentifierInfo *ptr;
@@ -30,12 +40,14 @@ struct IdentifierInfoArray
 	size_t capacity;
 };
 
+// SlotMap :: Hashed map of indices, where each entry is the index of an IdentifierInfo
 struct SlotMap
 {
 	uint32_t *ptr;
 	size_t capacity;
 };
 
+// IdentifierTable :: Table that stores keywords and identifiers as integers
 struct IdentifierTable
 {
 	struct IdentifierInfoArray identifiers;
@@ -43,6 +55,8 @@ struct IdentifierTable
 	struct StringBuffer strings;
 };
 
+// KeywordMap :: Array representation of TokenKind keywords, where every value corresponds to the 
+// index of an IdentifierInfo
 struct KeywordMap
 {
 	enum TokenKind kinds[TOKEN_KIND_LENGTH];
@@ -94,4 +108,4 @@ extern const char *identifier_table_to_string(const struct IdentifierTable *self
 
 extern bool identifier_table_populate_keywords(struct IdentifierTable *self, struct KeywordMap *keywords);
 
-extern bool keyword_map_init(struct KeywordMap *self);
+extern void keyword_map_init(struct KeywordMap *self);

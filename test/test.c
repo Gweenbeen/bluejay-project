@@ -1,6 +1,7 @@
 // test.c - Testing entry point
 
 #include "test.h"
+#include "support/tmemory.h"
 #include <stdio.h>
 #include <stdarg.h>
 
@@ -38,6 +39,8 @@ int main(void)
     }
 
     printf("\n%zu tests passed.\n", count);
+
+    allocator_stats_print(&ALLOCATION_STATS);
 
     return 0;
 }

@@ -4,10 +4,10 @@
 #include "source/source.h"
 #include "support/common.h"
 #include "support/tmemory.h"
+#include <assert.h>
 #include <stdio.h>
 #include <stddef.h>
 #include <string.h>
-#include <assert.h>
 
 extern bool source_load_file(struct Source *self, const char *path)
 {

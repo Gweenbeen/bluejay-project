@@ -2,15 +2,11 @@
 // token_kinds.c - From token_kinds.h
 
 #include "token_kinds.h"
+#include <string.h>
 
-static const char *token_kind_names[] = 
-{
-	#define DEFINE_TOKEN(name, t) #name,  
-	#include "driver/token_defines.h"
-	#undef DEFINE_TOKEN
+// Array of token names as strings
+static const char *token_kind_names[];
 
-	nullptr,
-};
 
 extern const char *token_kind_to_string(enum TokenKind kind)
 {
@@ -20,13 +16,25 @@ extern const char *token_kind_to_string(enum TokenKind kind)
 	return nullptr;
 }
 
+extern enum TokenKind token_kind_from_string(const char *string, size_t length)
+{
+	for (size_t i = 0; i < TOKEN_KIND_LENGTH; ++i){
+		if (strncmp(token_kind_names[i], 
+			string, 
+			length) == 0
+		) {
+			return (enum TokenKind)i;
+		}
+	}
+	return TOKEN_UNKNOWN;
+}
 
-// extern int token_kind_names[TOKEN_KIND_LENGTH] =
-// {
-// 	#define DEFINE_KEYWORD(name, t) [TOKEN_##t] = length++,
-// 	#include "driver/keywords.h" 
-// 	#undef DEFINE_KEYWORD
+static const char *token_kind_names[] = 
+{
+	#define DEFINE_TOKEN(name, t) #name,
+	#define DEFINE_PUNCTUATOR(name, t) name,  
+	#include "driver/token_defines.h"
+	#undef DEFINE_TOKEN
 
-// };
-
-// extern constexpr size_t token_kinds_length = sizeof(token_kinds) / sizeof(token_kinds[0]);
+	nullptr,
+};

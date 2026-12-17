@@ -77,6 +77,14 @@ static bool source_cursor_expect(struct SourceCursor *self, char c)
 	return false;
 }
 
+static bool source_cursor_eof(struct SourceCursor *self)
+{	
+	if (self->source->ptr[self->current] == '\0' || self->current >= self->source->length) {
+		return true;
+	}
+	return false;
+}
+
 static const char *source_cursor_at(struct SourceCursor *self, size_t index)
 {	
 	if (index > self->source->length) {

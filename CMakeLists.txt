@@ -18,6 +18,7 @@ add_library(bjclib
 	STATIC
 		lib/support/tmemory.c
 		lib/driver/compiler.c
+		lib/driver/options.c
 		lib/driver/identifier_table.c
 		lib/driver/token_kinds.c
 		lib/source/source.c

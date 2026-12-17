@@ -91,7 +91,10 @@ static bool token_stream_expect(struct TokenStream *self, enum TokenKind kind)
 }
 */
 
-[[maybe_unused]] static void token_print(struct IdentifierTable *table, struct Token *tok)
+[[maybe_unused]] static void token_print(
+	struct IdentifierTable *table, 
+	struct Source *source, 
+	struct Token *tok)
 {
 	if (tok == nullptr) {
 		printf("No token!\n");
@@ -103,15 +106,33 @@ static bool token_stream_expect(struct TokenStream *self, enum TokenKind kind)
 		return;
 	}
 
-	printf("token %03d = %s\n", 
+	const char *string_ident = (tok->string_id != 0) ?
+		identifier_table_to_string(table, tok->string_id) : "-";
+
+	const char *string_src = &(source->ptr[tok->offset]);
+
+	printf("|%-8d|%-12d|%-16s|%-16.*s|\n", 
 		tok->kind,
-		identifier_table_to_string(table, tok->string_id)
+		tok->string_id,
+		string_ident,
+		tok->length, string_src
 	);
 }
 
-[[maybe_unused]] static void token_stream_print_tokens(struct IdentifierTable *table, struct TokenStream *tokens)
+[[maybe_unused]] static void token_stream_print_tokens(
+	struct IdentifierTable *table, 
+	struct Source *source,
+	struct TokenStream *tokens)
 {
+	printf("|%-8s|%-12s|%-16s|%-16s|\n%s\n",
+		"kind",
+		"string ID",
+		"from table",
+		"from source",
+		"|--------+------------+----------------+----------------|"
+	);
+	
 	FOR_EACH_PTR (struct Token *, i, tokens) {
-		token_print(table, i);
+		token_print(table, source, i);
 	}
 }

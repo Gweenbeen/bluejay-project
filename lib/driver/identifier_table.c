@@ -408,13 +408,13 @@ extern bool identifier_table_populate_keywords(struct IdentifierTable *self, str
 	return true;
 }
 
-extern bool keyword_map_init(struct KeywordMap *self)
+extern void keyword_map_init(struct KeywordMap *self)
 {
+	assert(self != nullptr);
+
 	for (size_t i = 0; i < TOKEN_KIND_LENGTH; ++i) {
 		self->kinds[i] = TOKEN_UNKNOWN;
 	}
-
-	return true;
 }
 
 static size_t identifier_table_length(const struct IdentifierTable *self)
