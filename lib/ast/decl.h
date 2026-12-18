@@ -3,9 +3,22 @@
 #pragma once
 
 #include "ast/ast_internal.h"
-#include "token/token.h"
+#include "driver/token_kinds.h"
+#include <stdint.h>
 
 struct ASTNode;
+
+// AST node wrapping the root node of an 'ASTContext'.
+struct DeclASTRoot
+{
+	struct ASTNodeList items;
+};
+
+// AST node wrapping an identifier.
+struct DeclName
+{
+	uint32_t identifier;
+};
 
 // AST node for a module declaration.
 // Where 'x' is the name of the module

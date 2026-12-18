@@ -3,7 +3,7 @@
 #pragma once
 
 #include "ast/ast_internal.h"
-#include "token/token.h"
+#include "driver/token_kinds.h"
 
 struct ASTNode;
 

@@ -3,7 +3,7 @@
 #pragma once
 
 #include "ast/ast_internal.h"
-#include "token/token.h"
+#include "driver/token_kinds.h"
 #include "support/common.h"
 
 struct ASTNode;
@@ -11,25 +11,25 @@ struct ASTNode;
 // contains uint, uint8, uint16, uint32, uint64, int, int8, int16, int32, int64
 struct ExprLiteralInteger
 {
-	struct StringView loc;
+	struct ASTNode *name;
 };
 
 // contains float32, float64
 struct ExprLiteralFloat
 {
-	struct StringView loc;
+	struct ASTNode *name;
 };
 
 // containst char
 struct ExprLiteralChar
 {
-	struct StringView loc;
+	struct ASTNode *name;
 };
 
 // contains true, false
 struct ExprLiteralBoolean
 {
-	enum TokenKind kind;
+	struct ASTNode *name;
 };
 
 // contains string, cstring, pstring
@@ -41,7 +41,8 @@ struct ExprLiteralString
 		EXPR_LITERAL_STRING_UTF16,
 		EXPR_LITERAL_STRING_UTF32,
 	} kind;
-	struct StringView loc;
+
+	struct ASTNode *name;
 };
 
 struct ExprLiteralBuiltin
@@ -54,9 +55,9 @@ struct ExprLiteralBuiltin
 	} kind;
 };
 
-struct ExprIdentifer
+struct ExprIdentiferName
 {
-	struct StringView loc;
+	struct ASTNode *name;
 };
 
 // AST node for a prefix unary expression, where 'a' is the operand
@@ -107,7 +108,7 @@ struct ExprTernary
 // ```
 struct ExprAssign
 {
-	struct ASTNode *ident;
+	struct ASTNode *target;
 	struct ASTNode *expr;
 	enum TokenKind op;
 };
@@ -143,19 +144,19 @@ struct ExprMember
 		EXPR_MEMBER_name,
 	} kind;
 
-	struct ASTNode *ident;
+	struct ASTNode *base;
 	struct ASTNode *member;
 };
 
 struct ExprPointerMember
 {
-	struct ASTNode *ident;
+	struct ASTNode *base;
 	struct ASTNode *member;
 };
 
 struct ExprNamespaceMember
 {
-	struct ASTNode *ident;
+	struct ASTNode *base;
 	struct ASTNode *member;
 };
 
@@ -167,7 +168,7 @@ struct ExprNamespaceMember
 // ```
 struct ExprIndex
 {
-	struct ASTNode *ident;
+	struct ASTNode *base;
 	struct ASTNode *index;
 };
 
@@ -194,7 +195,7 @@ struct ExprCast
 	} kind;
 
 	struct ASTNode *type;
-	struct ASTNode *ident;
+	struct ASTNode *operand;
 };
 
 struct ExprLambda
@@ -235,11 +236,6 @@ struct ExprCopy
 // move(x, y);
 // ```
 struct ExprMove
-{
-	struct ASTNode *expr;
-};
-
-struct ExprCopy
 {
 	struct ASTNode *expr;
 };

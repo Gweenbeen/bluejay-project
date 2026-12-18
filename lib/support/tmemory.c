@@ -32,10 +32,6 @@ static void *deflibc_malloc(void *handle, size_t bytes)
 	++stats->num_allocs;
 	stats->bytes += bytes;
 
-	if (bytes > stats->peak_bytes) {
-		stats->peak_bytes = bytes;
-	}
-
 	return malloc(bytes);
 }
 
@@ -47,10 +43,6 @@ extern void *deflibc_realloc(void *handle, void *ptr, size_t bytes)
 
 	++stats->num_reallocs;
 	stats->bytes += bytes;
-
-	if (bytes > stats->peak_bytes) {
-		stats->peak_bytes = bytes;
-	}
 
 	return realloc(ptr, bytes);
 }

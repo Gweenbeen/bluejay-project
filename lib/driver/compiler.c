@@ -5,6 +5,7 @@
 #include "options.h"
 #include "identifier_table.h"
 #include "lexer/lexer.h"
+#include "ast/ast.h"
 #include "support/tmemory.h"
 #include <assert.h>
 
@@ -61,12 +62,12 @@ static void compile_units(struct CompilerContext *self)
 	FOR_EACH (struct Module *, i, self->modules)
 	{
 		if (!source_load_file(&i->source, i->file_name)) {
-			LOG_ERROR(":a");
+			LOG_ERROR("token_stream_init");
 			break;
 		}
 
 		if (!token_stream_init(&i->tokens, 128)) {
-			LOG_ERROR(":a");
+			LOG_ERROR("token_stream_init");
 			break;
 		}
 
@@ -76,9 +77,11 @@ static void compile_units(struct CompilerContext *self)
 				&i->source, 
 				&i->tokens)
 		) {
-			LOG_ERROR(":a");
+			LOG_ERROR("token_stream_init");
 			break;
 		}
+
+		printf("%zu", sizeof(struct ASTNode));
 
 		// token_stream_print_tokens(&self->identifiers, &i->source, &i->tokens);
 	}
@@ -103,9 +106,6 @@ extern bool compiler_run(int argc, const char *argv[])
 	compiler_free(&self);
 
 	allocator_stats_print(&ALLOCATION_STATS);
-
-	printf("%zu", sizeof(struct IdentifierInfo));
-
 
 	return true;
 }

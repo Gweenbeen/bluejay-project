@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Justin Wallace
 // lexer.c - From lexer.h
 
-#include "lexer/lexer.h"
-#include "lexer/token.h"
+#include "lexer.h"
+#include "token.h"
 #include "source/source.h"
 #include "source/source_cursor.h"
 #include "driver/identifier_table.h"
@@ -25,7 +25,7 @@ static struct Token token_make(
 static void skip_whitespace(struct Lexer *self);
 
 // skip_comment :: Skips comment
-static void skip_comment(struct Lexer *self);
+static bool skip_comment(struct Lexer *self);
 
 // next_token :: Dispatches the next Token
 static struct Token next_token(struct Lexer *self);
@@ -49,6 +49,8 @@ extern bool lexer_run(
 	struct Source *source, 
 	struct TokenStream *tokens)
 {
+	assert(table != nullptr);
+	assert(keywords != nullptr);
 	assert(source != nullptr);
 	assert(tokens != nullptr);
 
@@ -56,7 +58,6 @@ extern bool lexer_run(
 		.table = table,
 		.keywords = keywords,
 		.cursor = source_cursor_make(source),
-		.tokens = tokens,
 	};
 
 	struct Token tok = {0};
@@ -70,7 +71,7 @@ extern bool lexer_run(
 		skip_whitespace(&self);
 		tok = next_token(&self);
 
-		token_stream_push_back(self.tokens, tok);
+		token_stream_push_back(tokens, tok);
 	}
 
 	return true;
@@ -98,16 +99,78 @@ static void skip_whitespace(struct Lexer *self)
 {
 	assert(self != nullptr);
 
-	while (isspace(source_cursor_current(&self->cursor)) || source_cursor_is(&self->cursor, '\t') && 
-		   !source_cursor_eof(&self->cursor)
+	while (isspace(source_cursor_current(&self->cursor)) || 
+		   source_cursor_is(&self->cursor, '\t')
 	) {
+		if (source_cursor_eof(&self->cursor)) {
+			break;
+		}
+
 		source_cursor_advance(&self->cursor);
 	}
+}
+
+static bool skip_comment(struct Lexer *self)
+{
+	assert(self != nullptr);
+
+	if (source_cursor_is(&self->cursor, '/'))
+	{
+		if (source_cursor_peek(&self->cursor) == '*')
+		{
+			source_cursor_advance(&self->cursor);
+			source_cursor_advance(&self->cursor);
+
+			while (!source_cursor_eof(&self->cursor))
+			{
+				if (source_cursor_is(&self->cursor, '*') && 
+					source_cursor_peek(&self->cursor) == '/'
+				) {
+					source_cursor_advance(&self->cursor);
+					source_cursor_advance(&self->cursor);
+					break;
+				}
+
+				source_cursor_advance(&self->cursor);
+			}
+
+			if (source_cursor_eof(&self->cursor)) {
+				LOG_ERROR("Unterminated comment");
+			}
+
+			return true;
+		}
+
+		if (source_cursor_peek(&self->cursor) == '/')
+		{
+			source_cursor_advance(&self->cursor);
+			source_cursor_advance(&self->cursor);
+
+			while (!source_cursor_is(&self->cursor, '\n'))
+			{
+				if (source_cursor_eof(&self->cursor)) {
+					return true;
+				}
+
+				source_cursor_advance(&self->cursor);
+			}
+
+			source_cursor_advance(&self->cursor);
+
+			return true;
+		}
+	}
+
+	return false;
 }
 
 static struct Token next_token(struct Lexer *self)
 {
 	assert(self != nullptr);
+
+	if (skip_comment(self)) {
+		return token_make(self, TOKEN_COMMENT, 0, 0, 0);
+	} 
 
 	skip_whitespace(self);
 
@@ -131,18 +194,12 @@ static struct Token next_token(struct Lexer *self)
 	// }
 
 	// Numeric literal
-	// if (isdigit(source_cursor_current(&self->cursor))) {
-	// 	return next_numeric_literal(self);
-	// }
+	if (isdigit(source_cursor_current(&self->cursor))) {
+		return next_numeric_literal(self);
+	}
 
 	// Either symbol, operator, or UNDEFINED
 	return next_symbol_or_operator(self);
-}
-
-static void skip_comment(struct Lexer *self)
-{
-	// TODO
-	return;
 }
 
 static struct Token next_keyword_or_identifier(struct Lexer *self)
@@ -153,9 +210,12 @@ static struct Token next_keyword_or_identifier(struct Lexer *self)
 	enum TokenKind kind = TOKEN_IDENTIFIER;
 
 	while (isalnum(source_cursor_current(&self->cursor)) || 
-		   source_cursor_is(&self->cursor, '_') && 
-		   !source_cursor_eof(&self->cursor)
+		   source_cursor_is(&self->cursor, '_')
 	) {
+		if (source_cursor_eof(&self->cursor)) {
+			break;
+		}
+
 		source_cursor_advance(&self->cursor);
 	}
 
@@ -177,9 +237,11 @@ static struct Token next_string_literal(struct Lexer *self)
 	source_cursor_advance(&self->cursor);
 
 	size_t start = self->cursor.current;
-	while (!source_cursor_is(&self->cursor, '\"') && 
-		   !source_cursor_eof(&self->cursor)
-	) {
+	while (source_cursor_is(&self->cursor, '\"')) {
+		if (source_cursor_eof(&self->cursor)) {
+			break;
+		}
+
 		source_cursor_advance(&self->cursor);
 	}
 
@@ -199,7 +261,7 @@ static struct Token next_numeric_literal(struct Lexer *self)
 	size_t start = self->cursor.current;
 	enum TokenKind kind = TOKEN_NUMERIC_LITERAL;
 
-	if (source_cursor_is(&self->cursor, '0') && 
+	if (source_cursor_is(&self->cursor, '0') &&
 		source_cursor_peek(&self->cursor) == 'x' ||
 		source_cursor_peek(&self->cursor) == 'X' ||
 		source_cursor_peek(&self->cursor) == 'b' ||
@@ -229,84 +291,95 @@ static struct Token next_numeric_literal(struct Lexer *self)
 				   source_cursor_is(&self->cursor, 'e') ||
 				   source_cursor_is(&self->cursor, 'E') ||
 				   source_cursor_is(&self->cursor, 'f') ||
-				   source_cursor_is(&self->cursor, 'F') && 
-				   !source_cursor_eof(&self->cursor)
+				   source_cursor_is(&self->cursor, 'F')
 			) {
+				if (source_cursor_eof(&self->cursor)) {
+					break;
+				}
+
 				source_cursor_advance(&self->cursor);
 			}
-			break;
 
+			break;
 		case 'b':
 		case 'B':
 			// Binary
 			source_cursor_advance(&self->cursor);
 
 			while (source_cursor_is(&self->cursor, '0') ||
-				   source_cursor_is(&self->cursor, '1') && 
-				   !source_cursor_eof(&self->cursor)
+				   source_cursor_is(&self->cursor, '1')
 			) {
+				if (source_cursor_eof(&self->cursor)) {
+					break;
+				}
+
 				source_cursor_advance(&self->cursor);
 			}
 
+			break;
 		case 'o':
 		case 'O':
 			// Octal
 			source_cursor_advance(&self->cursor);
 
-			while (isdigit(source_cursor_current(&self->cursor)) || 
-				   source_cursor_is(&self->cursor, '0') ||
+			while (source_cursor_is(&self->cursor, '0') ||
 				   source_cursor_is(&self->cursor, '1') ||
 				   source_cursor_is(&self->cursor, '2') ||
 				   source_cursor_is(&self->cursor, '3') ||
 				   source_cursor_is(&self->cursor, '4') ||
 				   source_cursor_is(&self->cursor, '5') ||
 				   source_cursor_is(&self->cursor, '6') ||
-				   source_cursor_is(&self->cursor, '7') && 
-				   !source_cursor_eof(&self->cursor)
+				   source_cursor_is(&self->cursor, '7')
 			) {
+				if (source_cursor_eof(&self->cursor)) {
+					break;
+				}
+
 				source_cursor_advance(&self->cursor);
 			}
-			break;
 
+			break;
 		default:
-			// Unknown
 			break;
 		}
-	} else {
-		while (isalnum(source_cursor_current(&self->cursor)) || source_cursor_is(&self->cursor, '\'') && 
-			   !source_cursor_eof(&self->cursor)
+	}
+	else
+	{
+		while (isalnum(source_cursor_current(&self->cursor)) || 
+			   source_cursor_is(&self->cursor, '\'')
 		) {
+			if (source_cursor_eof(&self->cursor)) {
+				break;
+			}
+
+			source_cursor_advance(&self->cursor);
+		}
+	}
+
+	if (source_cursor_is(&self->cursor, '.'))
+	{
+		// Non-integer
+		source_cursor_advance(&self->cursor);
+
+		while (isdigit(source_cursor_current(&self->cursor)) ||
+			source_cursor_is(&self->cursor, '\'')
+		) {
+			if (source_cursor_eof(&self->cursor)) {
+				break;
+			}
+
 			source_cursor_advance(&self->cursor);
 		}
 
-		if (source_cursor_is(&self->cursor, '.')) {
-			// Non-integer
+		if (source_cursor_is(&self->cursor, 'f') || source_cursor_is(&self->cursor, 'F')) {
+			// Explicit Floating-point literal
 			source_cursor_advance(&self->cursor);
-
-			while (isdigit(source_cursor_current(&self->cursor)) || 
-				   source_cursor_is(&self->cursor, '0') ||
-				   source_cursor_is(&self->cursor, '1') ||
-				   source_cursor_is(&self->cursor, '2') ||
-				   source_cursor_is(&self->cursor, '3') ||
-				   source_cursor_is(&self->cursor, '4') ||
-				   source_cursor_is(&self->cursor, '5') ||
-				   source_cursor_is(&self->cursor, '6') ||
-				   source_cursor_is(&self->cursor, '7') ||
-				   source_cursor_is(&self->cursor, '8') ||
-				   source_cursor_is(&self->cursor, '9') &&
-				   !source_cursor_eof(&self->cursor)
-			) {
-				source_cursor_advance(&self->cursor);
-			}
-
-			if (source_cursor_is(&self->cursor, 'f') || source_cursor_is(&self->cursor, 'F')) {
-				// Explicit Floating-point literal
-				source_cursor_advance(&self->cursor);
-			}
 		}
 	}
 
 	size_t length = self->cursor.current - start;
+
+	source_cursor_advance(&self->cursor);
 
 	return token_make(self, kind, 0, start, length);
 }

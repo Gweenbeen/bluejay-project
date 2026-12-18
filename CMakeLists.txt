@@ -23,6 +23,7 @@ add_library(bjclib
 		lib/driver/token_kinds.c
 		lib/source/source.c
 		lib/lexer/lexer.c
+		lib/ast/ast.c
 )
 
 target_include_directories(bjclib

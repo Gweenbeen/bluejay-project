@@ -15,8 +15,6 @@ struct AllocatorStats
 	size_t num_frees;
 
 	size_t bytes;
-	size_t current_bytes;
-	size_t peak_bytes;
 };
 
 // AllocatorBase - Interface for memory allocators
@@ -80,14 +78,10 @@ static void allocator_stats_print(struct AllocatorStats *self)
 	char buf[16];
 	format_bytes(self->bytes, buf, 16);
 
-	char peak[16];
-	format_bytes(self->peak_bytes, peak, 16);
-
-	printf("%-24s: %zu\n%-24s: %zu\n%-24s: %zu\n%-24s: %s (%zu bytes)\n%-24s: %s (%zu bytes)\n",
+	printf("%-24s: %zu\n%-24s: %zu\n%-24s: %zu\n%-24s: %s (%zu bytes)\n",
 		"total allocations", self->num_allocs,
 		"total reallocations", self->num_reallocs,
 		"total frees", self->num_frees,
-		"peak bytes allocated", peak, self->peak_bytes,
 		"total bytes allocated", buf, self->bytes
 	);
 }

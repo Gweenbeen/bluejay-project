@@ -6,25 +6,10 @@
 #include "support/common.h"
 
 struct ASTNode;
-struct Token;
 
-// AST node wrapping the root node of an 'ASTContext'.
-struct Program
-{
-	struct ASTNodeList items;
-};
-
-// AST node wrapping an identifier.
-struct Identifier
-{
-	uint32_t str;
-
-	// TODO: Replace with SourceLoc
-	struct StringView loc;
-};
 
 // AST node representing a path 
-struct Path
+struct ImportPath
 {
 	struct ASTNodeList items;
 };

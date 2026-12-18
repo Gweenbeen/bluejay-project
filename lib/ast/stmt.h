@@ -8,7 +8,7 @@ struct ASTNode;
 
 struct StmtBlock
 {
-	struct ASTNode *body;
+	struct ASTNodeList items;
 };
 
 struct StmtDecl

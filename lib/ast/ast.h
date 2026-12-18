@@ -12,44 +12,41 @@
 #include "support/array.h"
 #include <string.h>
 
+struct IdentifierTable;
+struct TokenCursor;
+
 // ASTNode :: AST node to be used for parsing
 struct ASTNode
 {
-	enum ASTNodeKind 
+	uint32_t source_loc;
+
+	enum ASTNodeKind
 	{
-		AST_NODE_PROGRAM,
-		AST_NODE_IDENTIFIER,
-		// put other definitions here
-
-		// Either an ASTNode that doesn't have a specific kind, or an ASTNode that doesn't have a value.
-		AST_NODE_UNKNOWN,
-
-		// Sentinel value
-		AST_NODE_END,
+		aaa,
 	} kind;
 
 	union
 	{
-		struct Program program;
-		struct Identifier identifier;
-		//
+		struct DeclASTRoot ast_root_node;
 	};
 };
 
 // ASTContext :: Contains AST
 struct ASTContext
 {
-	struct BumpArena arena;
+	struct IdentifierTable *idents;
 
 	struct ASTNode *root;
+
+	struct BumpArena arena;
 };
 
 // ASTNodeBuffer :: Temporary array of ASTNode
 struct ASTNodeBuffer
 {
-	DEFINE_ARRAY_HEADER(struct ASTNode *);
+	ARRAY_DEFINE_HEADER(struct ASTNode *);
 };
-DEFINE_ARRAY_IMPL(struct ASTNodeBuffer, ast_node_buffer, struct ASTNode *);
+ARRAY_DEFINE_IMPL(struct ASTNodeBuffer, ast_node_buffer, struct ASTNode *);
 
 extern bool ast_context_init(struct ASTContext *self);
 extern void ast_context_free(struct ASTContext *self);

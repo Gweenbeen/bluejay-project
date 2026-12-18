@@ -3,11 +3,11 @@
 
 #pragma once
 
+#include "token.h"
 #include "source/source_cursor.h"
 
 struct IdentifierTable;
 struct Keywordmap;
-struct TokenSream;
 struct Source;
 
 // Lexer :: Tokenizes source
@@ -17,7 +17,6 @@ struct Lexer
 	struct KeywordMap *keywords;
 
 	struct SourceCursor cursor;
-	struct TokenStream *tokens;
 };
 
 // lexer_run :: Tokenizes an input Source, and populates TokenStream with Token

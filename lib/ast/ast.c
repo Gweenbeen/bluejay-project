@@ -2,9 +2,12 @@
 
 #include "ast/ast.h"
 #include "support/bump_arena.h"
+#include <assert.h>
 
 extern bool ast_context_init(struct ASTContext *self)
 {
+	assert(self != nullptr);
+
 	self->root = nullptr;
 
 	if (!bump_arena_init(&self->arena, 8000)) {
@@ -23,7 +26,7 @@ failure:
 
 extern void ast_context_free(struct ASTContext *self)
 {
-	ASSERT(self != nullptr);
+	assert(self != nullptr);
 
 	self->root = nullptr;
 
@@ -45,14 +48,6 @@ extern void ast_node_print_tree(struct ASTNode *self, size_t depth)
 
 	switch(self->kind)
 	{
-	case AST_NODE_PROGRAM:
-		printf("Program\n");
-
-		ast_node_list_print_items(&self->program.items, depth + 1);
-
-		break;
-	case AST_NODE_IDENTIFIER:
-		break;
 	default:
 		printf("Unknown node\n");
 		break;
@@ -61,20 +56,20 @@ extern void ast_node_print_tree(struct ASTNode *self, size_t depth)
 
 extern void ast_node_list_print_items(struct ASTNodeList *self, size_t depth)
 {
-	ARRAY_FOR_EACH_PTR (struct ASTNode **, i, self) {
+	FOR_EACH_PTR (struct ASTNode **, i, self) {
 		ast_node_print_tree(*i, depth);
 	}
 }
 
-extern struct ASTNode *ast_node_make_program(struct ASTContext *context, struct ASTNodeList *items)
-{
-	struct ASTNode *node = bump_arena_alloc(&context->arena, sizeof(struct ASTNode));
-	node->kind = AST_NODE_PROGRAM;
+// extern struct ASTNode *ast_node_make_program(struct ASTContext *context, struct ASTNodeList *items)
+// {
+// 	struct ASTNode *node = bump_arena_alloc(&context->arena, sizeof(struct ASTNode));
+// 	node->kind = AST_NODE_PROGRAM;
 
-	node->program.items = *items;
+// 	node->program.items = *items;
 
-	return node;
-}
+// 	return node;
+// }
 
 [[maybe_unused]] extern struct ASTNode *ast_node_make(struct ASTContext *context, enum ASTNodeKind kind)
 {

@@ -1,7 +1,56 @@
-Overview document of the Bluejay Compiler.
+Overview document of the Bluejay Project
+## Build System
+```
+/project
+	/src
+		/math
+			add.bj	
+		main.bj
+	bjbuild.toml
+```
 
-The Bluejay Toolchain features
+In file math/add.bj
+```
+module add;
 
+namspace math
+{
+public func add(int a, int b) -> int {};
+public func sub(int a, int b) -> int {};
+}
+
+export namespace math;
+```
+
+In file main.bj
+```
+module main;
+
+import math.add;
+
+func main(string[] args) -> int
+{
+	int result = math::add(10, 20);
+	return 0;
+}
+```
+
+Alternatively
+```
+import math.add;
+import namespace math;
+
+int result = add(10, 20);
+```
+
+Another example
+
+```
+module print;
+
+func print(string s, ...) -> void;
+func println(string s, ...) -> void;
+```
 # Status
 | Feature | Status | Description
 |---|---|---|
