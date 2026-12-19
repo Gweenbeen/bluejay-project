@@ -17,6 +17,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 add_library(bjclib
 	STATIC
 		lib/support/tmemory.c
+		lib/support/bump_arena.c
 		lib/driver/compiler.c
 		lib/driver/options.c
 		lib/driver/identifier_table.c
@@ -24,6 +25,7 @@ add_library(bjclib
 		lib/source/source.c
 		lib/lexer/lexer.c
 		lib/ast/ast.c
+		lib/parser/parser.c
 )
 
 target_include_directories(bjclib

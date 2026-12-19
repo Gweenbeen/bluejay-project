@@ -6,6 +6,7 @@
 #include "support/array.h"
 #include "source/source.h"
 #include "lexer/token.h"
+#include "ast/ast.h"
 
 // Module :: Compilation unit
 struct Module
@@ -14,6 +15,7 @@ struct Module
 
 	struct Source source;
 	struct TokenStream tokens;
+	struct ASTContext ast;
 };
 
 struct ModuleArray

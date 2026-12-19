@@ -22,12 +22,54 @@ struct ASTNode
 
 	enum ASTNodeKind
 	{
-		aaa,
+		AST_NODE_DECL_AST_ROOT,
+		AST_NODE_DECL_NAME,
+		AST_NODE_DECL_MODULE,
+		AST_NODE_DECL_IMPORT,
+		AST_NODE_DECL_EXPORT,
+		AST_NODE_DECL_BLOCK,
+		AST_NODE_DECL_NAMESPACE,
+		AST_NODE_DECL_ANONYMOUS_NAMESPACE,
+		AST_NODE_DECL_FUNCTION,
+		AST_NODE_DECL_FUNCTION_PROTO,
+		AST_NODE_DECL_ENUM,
+		AST_NODE_DECL_ENUM_PROTO,
+		AST_NODE_DECL_CLASS,
+		AST_NODE_DECL_CLASS_PROTO,
+		AST_NODE_DECL_UNION,
+		AST_NODE_DECL_UNION_PROTO,
+		AST_NODE_DECL_CONSTRUCTOR,
+		AST_NODE_DECL_DESTRUCTOR,
+		AST_NODE_DECL_ANONYMOUS_DESTRUCTOR,
+		AST_NODE_DECL_VARIABLE,
+		AST_NODE_DECL_OPERATOR,
+
+		AST_NODE_UNKNOWN,
 	} kind;
 
 	union
 	{
-		struct DeclASTRoot ast_root_node;
+		struct DeclASTRoot decl_ast_root;
+		struct DeclName decl_name;
+		struct DeclModule decl_module;
+		struct DeclImport decl_import;
+		struct DeclExport decl_export;
+		struct DeclBlock decl_block;
+		struct DeclNamespace decl_namespace;
+		struct DeclAnonymousNamespace decl_anonymous_namespace;
+		struct DeclFunction decl_function;
+		struct DeclFunctionProto decl_function_proto;
+		struct DeclEnum decl_enum;
+		struct DeclEnumProto decl_enum_proto;
+		struct DeclClass decl_class;
+		struct DeclClassProto decl_class_proto;
+		struct DeclUnion decl_union;
+		struct DeclUnionProto decl_union_proto;
+		struct DeclConstructor decl_constructor;
+		struct DeclDestructor decl_destructor;
+		struct DeclAnonymousDestructor decl_anonymous_destructor;
+		struct DeclVariable decl_variable;
+		struct DeclOperator decl_operator;
 	};
 };
 
@@ -48,12 +90,14 @@ struct ASTNodeBuffer
 };
 ARRAY_DEFINE_IMPL(struct ASTNodeBuffer, ast_node_buffer, struct ASTNode *);
 
-extern bool ast_context_init(struct ASTContext *self);
+extern bool ast_context_init(struct ASTContext *self, struct IdentifierTable *idents);
 extern void ast_context_free(struct ASTContext *self);
 extern void ast_node_print_tree(struct ASTNode *self, size_t depth);
 extern void ast_node_list_print_items(struct ASTNodeList *self, size_t depth);
-extern struct ASTNode *ast_node_make_program(struct ASTContext *context, struct ASTNodeList *items);
-extern struct ASTNode *ast_node_make_identifier(struct ASTContext *context);
+extern struct ASTNode *ast_node_make_decl_ast_root(struct ASTContext *context, struct ASTNodeList *items);
+extern struct ASTNode *ast_node_make_decl_name(struct ASTContext *context, uint32_t ident);
+extern struct ASTNode *ast_node_make_decl_module(struct ASTContext *context, struct ASTNode *ident);
+
 
 /*
 extern struct ASTNode *ast_node_make_path(struct ASTContext *context);
@@ -141,6 +185,7 @@ extern struct ASTNode *ast_node_make_type_reference(struct ASTContext *context);
 extern struct ASTNode *ast_node_make_type_function(struct ASTContext *context);
 extern struct ASTNode *ast_node_make_type_function_proto(struct ASTContext *context);
 */
+
 [[maybe_unused]] extern struct ASTNode *ast_node_make(struct ASTContext *context, enum ASTNodeKind kind);
 extern struct ASTNodeList ast_node_list_make(struct ASTContext *context, struct ASTNodeBuffer *buffer);
 

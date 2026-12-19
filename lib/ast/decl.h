@@ -17,7 +17,7 @@ struct DeclASTRoot
 // AST node wrapping an identifier.
 struct DeclName
 {
-	uint32_t identifier;
+	uint32_t ident;
 };
 
 // AST node for a module declaration.
@@ -105,6 +105,7 @@ struct DeclFunction
 // ```
 struct DeclFunctionProto
 {
+	struct ASTNode *ident;
 	struct ASTNode *signature;
 };
 

@@ -62,16 +62,17 @@ extern bool lexer_run(
 
 	struct Token tok = {0};
 
-	while (source_cursor_current(&self.cursor) != '\0')
+	for (;;)
 	{
-		if (source_cursor_eof(&self.cursor)) {
-			return false;
+		if (tokens->length > 0 && token_stream_at(tokens, tokens->length - 1)->kind == TOKEN_EOF) {
+			break;
 		}
 
-		skip_whitespace(&self);
 		tok = next_token(&self);
 
 		token_stream_push_back(tokens, tok);
+
+
 	}
 
 	return true;
@@ -167,6 +168,8 @@ static bool skip_comment(struct Lexer *self)
 static struct Token next_token(struct Lexer *self)
 {
 	assert(self != nullptr);
+
+	skip_whitespace(self);
 
 	if (skip_comment(self)) {
 		return token_make(self, TOKEN_COMMENT, 0, 0, 0);
@@ -384,12 +387,11 @@ static struct Token next_numeric_literal(struct Lexer *self)
 	return token_make(self, kind, 0, start, length);
 }
 
-static enum TokenKind symbol_kind(struct Lexer *self, size_t start)
+static enum TokenKind symbol_kind(struct Lexer *self, const char *ptr)
 {
 	assert(self != nullptr);
 
 	enum TokenKind kind = TOKEN_UNKNOWN;
-	const char *ptr = source_cursor_at(&self->cursor, start);
 
 	if (source_cursor_peek(&self->cursor) != '\0') {
 		source_cursor_advance(&self->cursor);
@@ -423,7 +425,7 @@ static struct Token next_symbol_or_operator(struct Lexer *self)
 	assert(self != nullptr);
 
 	size_t start = self->cursor.current;
-	enum TokenKind kind = symbol_kind(self, start);
+	enum TokenKind kind = symbol_kind(self, source_cursor_ptr(&self->cursor));
 
 	source_cursor_advance(&self->cursor);
 

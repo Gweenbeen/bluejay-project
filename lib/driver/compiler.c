@@ -6,6 +6,7 @@
 #include "identifier_table.h"
 #include "lexer/lexer.h"
 #include "ast/ast.h"
+#include "parser/parser.h"
 #include "support/tmemory.h"
 #include <assert.h>
 
@@ -66,7 +67,7 @@ static void compile_units(struct CompilerContext *self)
 			break;
 		}
 
-		if (!token_stream_init(&i->tokens, 128)) {
+		if (!token_stream_init(&i->tokens, 64)) {
 			LOG_ERROR("token_stream_init");
 			break;
 		}
@@ -77,19 +78,28 @@ static void compile_units(struct CompilerContext *self)
 				&i->source, 
 				&i->tokens)
 		) {
-			LOG_ERROR("token_stream_init");
+			LOG_ERROR("lexer");
 			break;
 		}
 
-		printf("%zu", sizeof(struct ASTNode));
+		if (!ast_context_init(&i->ast, &self->identifiers)) {
+			break;
+		}
 
-		// token_stream_print_tokens(&self->identifiers, &i->source, &i->tokens);
+		if (!parser_run(&i->ast, &i->tokens)) {
+			break;
+		}
+
+		ast_node_print_tree(i->ast.root, 0);
+
+		token_stream_print_tokens(&self->identifiers, &i->source, &i->tokens);
 	}
 
 	FOR_EACH (struct Module *, i, self->modules)
 	{
 		token_stream_free(&i->tokens);
 		source_free(&i->source);
+		ast_context_free(&i->ast);
 	}
 }
 

@@ -1,7 +1,9 @@
 // bump_arena.c - From 'bump_arena.h'
 
 #include "support/bump_arena.h"
+#include "support/tmemory.h"
 #include "support/common.h"
+#include <assert.h>
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -14,24 +16,24 @@ static bool above_capacity(struct BumpArenaBlock *self, size_t bytes);
 
 extern struct BumpArenaBlock *bump_arena_block_make(size_t capacity)
 {
-	ASSERT(capacity != 0);
+	struct BumpArenaBlock *self = MALLOC(sizeof(struct BumpArenaBlock));
 
-	struct BumpArenaBlock *block = malloc(sizeof(struct BumpArenaBlock));
+	self->used = 0;
+	self->capacity = (capacity > 0) ? 
+		capacity : 32;
 
-	block->used = 0;
-	block->capacity = capacity;
-	block->ptr = malloc(block->capacity);
-	block->next = nullptr;
+	self->ptr = MALLOC(self->capacity);
+	self->next = nullptr;
 
-	return block;
+	return self;
 }
 
 extern void bump_arena_block_free(struct BumpArenaBlock *self)
 {
-	ASSERT(self != nullptr);
+	assert(self != nullptr);
 
 	if (self->ptr != nullptr) {
-		free((void *)self->ptr);
+		FREE((void *)self->ptr);
 	}
 
 	self->used = 0;
@@ -40,21 +42,21 @@ extern void bump_arena_block_free(struct BumpArenaBlock *self)
 
 extern void bump_arena_block_add(struct BumpArenaBlock *to, struct BumpArenaBlock *from)
 {
-	ASSERT(to != nullptr);
-	ASSERT(from != nullptr);
+	assert(to != nullptr);
+	assert(from != nullptr);
 
 	to->next = from;
 }
 
 extern void *bump_arena_block_alloc(struct BumpArenaBlock *self, size_t bytes)
 {
-	ASSERT(self != nullptr);
+	assert(self != nullptr);
 
 	if (bytes == 0) {
 		return nullptr;
 	}
 
-	const uint8_t *ptr = &(self->ptr)[self->used];
+	const uint8_t *ptr = &(self->ptr[self->used]);
 
 	self->used += bytes;
 
@@ -63,24 +65,20 @@ extern void *bump_arena_block_alloc(struct BumpArenaBlock *self, size_t bytes)
 
 extern bool bump_arena_init(struct BumpArena *self, size_t initial_capacity)
 {
-	ASSERT(self != nullptr);
+	assert(self != nullptr);
 
-	self->initial_capacity = (initial_capacity == 0) ? 
+	self->initial_capacity = (initial_capacity > 0) ? 
 		initial_capacity : BUMP_ARENA_DEFAULT_INITIAL_CAPACITY;
 
 	self->tail = nullptr;
 	self->head = self->tail;
 
 	return true;
-
-failure:
-
-	return false;
 }
 
 extern void bump_arena_free(struct BumpArena *self)
 {
-	ASSERT(self != nullptr);
+	assert(self != nullptr);
 
 	struct BumpArenaBlock *current = self->tail;
 
@@ -89,7 +87,7 @@ extern void bump_arena_free(struct BumpArena *self)
 
 		bump_arena_block_free(current);
 
-		free(current);
+		FREE(current);
 
 		current = next;
 	}
@@ -97,7 +95,7 @@ extern void bump_arena_free(struct BumpArena *self)
 
 extern void bump_arena_push_block(struct BumpArena *self, size_t bytes)
 {
-	ASSERT(self != nullptr);
+	assert(self != nullptr);
 
 	struct BumpArenaBlock *block = bump_arena_block_make(bytes);
 
@@ -108,7 +106,7 @@ extern void bump_arena_push_block(struct BumpArena *self, size_t bytes)
 
 extern void *bump_arena_alloc(struct BumpArena *self, size_t bytes)
 {
-	ASSERT(self != nullptr);
+	assert(self != nullptr);
 
 	if (bytes == 0) {
 		return nullptr;
@@ -135,8 +133,8 @@ extern void *bump_arena_alloc(struct BumpArena *self, size_t bytes)
 
 static bool above_capacity(struct BumpArenaBlock *self, size_t bytes)
 {
-	ASSERT(self != nullptr);
-	ASSERT(bytes != 0);
+	assert(self != nullptr);
+	assert(bytes != 0);
 
 	return ((self->used + bytes) > self->capacity);
 }

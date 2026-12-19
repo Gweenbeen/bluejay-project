@@ -13,6 +13,18 @@ struct SourceCursor
 	size_t current;
 };
 
+static struct SourceCursor source_cursor_make(struct Source *source);
+static char source_cursor_current(struct SourceCursor *self);
+static char source_cursor_peek(struct SourceCursor *self);
+static char source_cursor_prev(struct SourceCursor *self);
+static bool source_cursor_advance(struct SourceCursor *self);
+static void source_cursor_rewind(struct SourceCursor *self);
+static bool source_cursor_is(struct SourceCursor *self, char c);
+static bool source_cursor_expect(struct SourceCursor *self, char c);
+static bool source_cursor_eof(struct SourceCursor *self);
+static const char *source_cursor_at(struct SourceCursor *self, size_t index);
+static const char *source_cursor_ptr(struct SourceCursor *self);
+
 static struct SourceCursor source_cursor_make(struct Source *source)
 {
 	return (struct SourceCursor){
@@ -92,4 +104,12 @@ static const char *source_cursor_at(struct SourceCursor *self, size_t index)
 	}
 
 	return &(self->source->ptr[index]);
+}
+
+static const char *source_cursor_ptr(struct SourceCursor *self)
+{	
+	if (self->current >= 0) {
+		return &(self->source->ptr[self->current]);
+	}
+	return nullptr;
 }
