@@ -6,22 +6,20 @@
 
 struct ASTNode;
 
+
 struct StmtBlock
 {
 	struct ASTNodeList items;
 };
 
+// (int x := 5)
 struct StmtDecl
 {
 	struct ASTNode *decl;
 };
 
+// x + y;
 struct StmtExpr
-{
-	struct ASTNode *expr;
-};
-
-struct StmtDelete
 {
 	struct ASTNode *expr;
 };
@@ -62,12 +60,6 @@ struct StmtFor
 	struct ASTNode *left;
 	struct ASTNode *middle;
 	struct ASTNode *right;
-	struct ASTNode *body;
-};
-
-struct StmtVariadicFor
-{
-	struct ASTNodeList *clauses;
 	struct ASTNode *body;
 };
 
@@ -118,10 +110,15 @@ struct StmtTry
 	struct ASTNode *fail_body;
 };
 
+struct StmtRegion
+{
+	struct ASTNode *cond;
+	struct ASTNode *body;
+};
+
 struct StmtLoop
 {
-	struct ASTNodeList sections;
-	struct ASTNode *body;
+	struct ASTNodeList body;
 };
 
 struct StmtReturn
@@ -144,65 +141,27 @@ struct StmtGoto
 	struct ASTNode *ident;
 };
 
-struct StmtLabel
-{
-	struct ASTNode *ident;
-};
+// struct StmtBuiltInSection
+// {
+// 	enum StmtBuiltInSectionKind
+// 	{
+// 		STMT_BUILT_IN_SECTION_BEFORE,
+// 		STMT_BUILT_IN_SECTION_DURING,
+// 		STMT_BUILT_IN_SECTION_THEN,
+// 		STMT_BUILT_IN_SECTION_AFTER,
+// 		STMT_BUILT_IN_SECTION_CASE,
+// 		STMT_BUILT_IN_SECTION_DEFAULT,
+// 		STMT_BUILT_IN_SECTION_PUBLIC,
+// 		STMT_BUILT_IN_SECTION_PRIVATE,
+// 		STMT_BUILT_IN_SECTION_PROTECTED,
+// 		STMT_BUILT_IN_SECTION_CUSTOM,
+// 	} kind;
 
-struct StmtAddressLabel
-{
-	struct ASTNode *ident;
-};
+// 	struct ASTNode *ident;
+// 	struct ASTNode *body;
+// };
 
-struct StmtNamedSection
-{
-	struct ASTNode *ident;
-	struct ASTNode *body;
-};
-
-struct StmtBuiltInSection
-{
-	enum StmtBuiltInSectionKind
-	{
-		STMT_BUILT_IN_SECTION_BEFORE,
-		STMT_BUILT_IN_SECTION_DURING,
-		STMT_BUILT_IN_SECTION_THEN,
-		STMT_BUILT_IN_SECTION_AFTER,
-		STMT_BUILT_IN_SECTION_CASE,
-		STMT_BUILT_IN_SECTION_DEFAULT,
-		STMT_BUILT_IN_SECTION_PUBLIC,
-		STMT_BUILT_IN_SECTION_PRIVATE,
-		STMT_BUILT_IN_SECTION_PROTECTED,
-		STMT_BUILT_IN_SECTION_CUSTOM,
-	} kind;
-
-	struct ASTNode *ident;
-	struct ASTNode *body;
-};
-
-struct StmtAssert
-{
-	struct ASTNode *expr;
-};
-
-struct StmtAssertMessage
-{
-	struct ASTNode *expr;
-	struct ASTNode *message;
-};
-
-struct StmtStaticAssert
-{
-	struct ASTNode *expr;
-};
-
-struct StmtStaticAssertMessage
-{
-	struct ASTNode *expr;
-	struct ASTNode *message;
-};
-
-struct StmtAssume
+struct StmtDelete
 {
 	struct ASTNode *expr;
 };

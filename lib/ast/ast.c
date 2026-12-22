@@ -44,10 +44,10 @@ extern void ast_node_print_tree(struct ASTNode *self, size_t depth)
 
 	switch(self->kind)
 	{
-	case AST_NODE_DECL_AST_ROOT:
+	case AST_NODE_DECL_COMPILATION_UNIT:
 		printf("Decl AST Root\n");
 
-		ast_node_list_print_items(&self->decl_ast_root.items, depth + 1);
+		ast_node_list_print_items(&self->decl_compilation_unit.items, depth + 1);
 
 		break;
 
@@ -98,12 +98,12 @@ extern void ast_node_list_print_items(struct ASTNodeList *self, size_t depth)
 	}
 }
 
-extern struct ASTNode *ast_node_make_decl_ast_root(struct ASTContext *context, struct ASTNodeList *items)
+extern struct ASTNode *ast_node_make_decl_compilation_unit(struct ASTContext *context, struct ASTNodeList *items)
 {
 	struct ASTNode *node = bump_arena_alloc(&context->arena, sizeof(struct ASTNode));
-	node->kind = AST_NODE_DECL_AST_ROOT;
+	node->kind = AST_NODE_DECL_COMPILATION_UNIT;
 
-	node->decl_ast_root.items = *items;
+	node->decl_compilation_unit.items = *items;
 
 	return node;
 }

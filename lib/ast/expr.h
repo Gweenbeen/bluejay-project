@@ -8,82 +8,36 @@
 
 struct ASTNode;
 
-// contains uint, uint8, uint16, uint32, uint64, int, int8, int16, int32, int64
-struct ExprLiteralInteger
+struct ExprConstant
 {
-	struct ASTNode *name;
+	uint32_t name;
 };
 
-// contains float32, float64
-struct ExprLiteralFloat
+struct ExprLabel
 {
-	struct ASTNode *name;
+	struct ASTNode *ident;
 };
 
-// containst char
-struct ExprLiteralChar
+struct ExprAddressLabel
 {
-	struct ASTNode *name;
+	struct ASTNode *ident;
 };
 
-// contains true, false
-struct ExprLiteralBoolean
-{
-	struct ASTNode *name;
-};
-
-// contains string, cstring, pstring
-struct ExprLiteralString
-{
-	enum ExprLiteralStringKind
-	{
-		EXPR_LITERAL_STRING_UTF8,
-		EXPR_LITERAL_STRING_UTF16,
-		EXPR_LITERAL_STRING_UTF32,
-	} kind;
-
-	struct ASTNode *name;
-};
-
-struct ExprLiteralBuiltin
-{
-	enum ExprLiteralBuiltinKind
-	{
-		EXPR_LITERAL_BUILTIN_NULL,
-		EXPR_LITERAL_BUILTIN_NIL,
-		EXPR_LITERAL_BUILTIN_UNSAFE,
-	} kind;
-};
-
-struct ExprIdentiferName
-{
-	struct ASTNode *name;
-};
-
-// AST node for a prefix unary expression, where 'a' is the operand
-// ```
 // +a
-// ```
 struct ExprUnaryPrefix
 {
 	struct ASTNode *operand;
 	enum TokenKind op;
 };
 
-// AST node for a prefix unary expression, where 'a' is the operand
-// ```
-// a++
-// ```
+// a+
 struct ExprUnaryPostfix
 {
 	struct ASTNode *operand;
 	enum TokenKind op;
 };
 
-// AST node for a binary expression, where 'a' and 'b' are left and right operands.
-// ```
-// (a) + (b)
-// ```
+// a + b
 struct ExprBinary
 {
 	struct ASTNode *left;
@@ -91,10 +45,7 @@ struct ExprBinary
 	enum TokenKind op;
 };
 
-// AST node for a binary expression, where 'a' is the condition, and 'x' and 'y' are the resulting operands.
-// ```
-// (a) ? (x) : (y)
-// ```
+// a ? x : y
 struct ExprTernary
 {
 	struct ASTNode *cond;
@@ -102,10 +53,7 @@ struct ExprTernary
 	struct ASTNode *else_stmt;
 };
 
-// AST node for a binary expression, where 'a' is assigned value 'b'
-// ```
 // a = b
-// ```
 struct ExprAssign
 {
 	struct ASTNode *target;
@@ -113,71 +61,89 @@ struct ExprAssign
 	enum TokenKind op;
 };
 
-// AST node for a binary expression, where function 'a' is called with parameter 'x'.
-// ```
-// a(x);
-// ```
+struct ExprArgument
+{
+	struct ASTNode *ident;
+};
+
+struct ExprArgumentList
+{
+	struct ASTNodeList items;
+};
+
+// x(y)
 struct ExprFunctionCall
 {
 	struct ASTNode *callee;
 	struct ASTNode *arguments;
 };
 
-// AST node for a binary expression, where function 'a' is called with parameter 'x'.
-// ```
-// a(x);
-// ```
-struct ExprMember
+// "string"
+struct ExprInitializerStringLiteral
 {
-	enum ExprMemberKind
-	{
-		// foo.bar
-		EXPR_MEMBER_DOT,
+	struct ASTNode *value;
+};
 
-		// foo->bar
-		EXPR_MEMBER_POINTER,
+// .y = x
+struct ExprInitializerDesignated
+{
+	struct ASTNode *ident;
+	struct ASTNode *value;
+};
 
-		// Foo::foo
-		EXPR_MEMBER_SCOPE,
+// [y] = x
+struct ExprInitializerIndex
+{
+	struct ASTNode *index;
+	struct ASTNode *value;
+};
 
-		// foo:default
-		EXPR_MEMBER_name,
-	} kind;
+struct ExprInitializerList
+{
+	struct ASTNodeList items;
+};
+
+// a.b
+struct ExprMemberValue
+{
+	// enum ExprMemberKind
+	// {
+	// 	// foo.bar
+	// 	EXPR_MEMBER_DOT,
+
+	// 	// foo->bar
+	// 	EXPR_MEMBER_POINTER,
+
+	// 	// Foo::foo
+	// 	EXPR_MEMBER_SCOPE,
+	// } kind;
 
 	struct ASTNode *base;
 	struct ASTNode *member;
 };
 
-struct ExprPointerMember
+// x->y
+struct ExprMemberReference
 {
 	struct ASTNode *base;
 	struct ASTNode *member;
 };
 
-struct ExprNamespaceMember
+// x::y
+struct ExprMemberNamespace
 {
 	struct ASTNode *base;
 	struct ASTNode *member;
 };
 
-// AST node for a binary expression.
-//
-// Where array 'a' is at position 'x'.
-// ```
-// a[x];
-// ```
-struct ExprIndex
+// a[y]
+struct ExprArrayIndex
 {
 	struct ASTNode *base;
 	struct ASTNode *index;
 };
 
-// AST node for a type cast.
-//
-// Where variable 'a' is casted to type 'T'.
-// ```
-// (T)a;
-// ```
+// (T)a
 struct ExprCast
 {
 	enum ExprCastKind
@@ -185,12 +151,7 @@ struct ExprCast
 		// Type cast using default syntax.
 		EXPR_CAST_USING_DEFAULT,
 
-		// Type cast using 'static_cast' keyword.
-		//
-		// Where variable 'a' is casted to type 'T'.
-		// ```
-		// static_cast<T>(a);
-		// ```
+		// static_cast
 		EXPR_CAST_USING_STATIC_CAST,
 	} kind;
 
@@ -203,6 +164,12 @@ struct ExprLambda
 	struct ASTNode *signature;
 	struct ASTNode *capture;
 	struct ASTNode *body;
+};
+
+// &{}
+struct ExprBlockClosure
+{
+	struct ASTNodeList items;
 };
 
 struct ExprSizeof
@@ -230,22 +197,7 @@ struct ExprCopy
 	struct ASTNode *expr;
 };
 
-// AST node for move expression
-//
-// ```
-// move(x, y);
-// ```
 struct ExprMove
-{
-	struct ASTNode *expr;
-};
-
-struct ExprDelete
-{
-	struct ASTNode *expr;
-};
-
-struct ExprFormatString
 {
 	struct ASTNode *expr;
 };

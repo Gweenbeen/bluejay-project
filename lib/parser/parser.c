@@ -6,7 +6,7 @@
 #include "driver/token_kinds.h"
 #include <assert.h>
 
-static struct ASTNode *parse_decl_ast_root(struct Parser *self);
+static struct ASTNode *parse_decl_compilation_unit(struct Parser *self);
 static struct ASTNode *parse_basic(struct Parser *self);
 static struct ASTNode *parse_module(struct Parser *self);
 
@@ -20,14 +20,14 @@ extern bool parser_run(
 		.cursor = token_stream_cursor_make(tokens),
 	};
 
-	struct ASTNode *root = parse_decl_ast_root(&self);
+	struct ASTNode *root = parse_decl_compilation_unit(&self);
 
 	self.ast->root = root;
 
 	return true;
 }
 
-static struct ASTNode *parse_decl_ast_root(struct Parser *self)
+static struct ASTNode *parse_decl_compilation_unit(struct Parser *self)
 {
 	struct ASTNodeBuffer buf = {0};
 	ast_node_buffer_init(&buf, 4);
@@ -43,7 +43,7 @@ static struct ASTNode *parse_decl_ast_root(struct Parser *self)
 
 	ast_node_buffer_free(&buf);
 
-	return ast_node_make_decl_ast_root(self->ast, &list);
+	return ast_node_make_decl_compilation_unit(self->ast, &list);
 }
 
 static struct ASTNode *parse_basic(struct Parser *self)

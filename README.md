@@ -15,8 +15,8 @@ module add;
 
 namspace math
 {
-public func add(int a, int b) -> int {};
-public func sub(int a, int b) -> int {};
+external func add(int a, int b) -> int {};
+external func sub(int a, int b) -> int {};
 }
 
 export namespace math;

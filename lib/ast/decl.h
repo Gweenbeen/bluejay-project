@@ -8,88 +8,86 @@
 
 struct ASTNode;
 
-// AST node wrapping the root node of an 'ASTContext'.
-struct DeclASTRoot
+// Root node
+struct DeclCompilationUnit
 {
 	struct ASTNodeList items;
 };
 
-// AST node wrapping an identifier.
+// Identifier
 struct DeclName
 {
 	uint32_t ident;
 };
 
-// AST node for a module declaration.
-// Where 'x' is the name of the module
-//
-// ```
-// module x;
-// ```
-struct DeclModule
+// Declaration with a qualifier
+// extern export
+// const func
+struct DeclQualified
 {
+	struct ASTNode *type;
+	struct ASTNode *decl;
+};
+
+struct DeclParameter
+{
+	struct ASTNode *type;
 	struct ASTNode *ident;
 };
 
-// AST node for an import declaration.
-// Where 'x' is the name of the module being imported
-//
-// ```
-// import x;
-// ```
+struct DeclParameterImplicit
+{
+	struct ASTNode *type;
+};
+
+struct DeclParameterList
+{
+	struct ASTNodeList items;
+};
+
+// AST node for a module declaration.
+// module y;
+struct DeclModule
+{
+	struct ASTNode *name;
+};
+
+// import y;
+// import a.b.c;
 struct DeclImport
 {
-	struct ASTNode *path;
+	struct ASTNode *symbol;
 };
 
-// AST node for an export declaration.
-// Where 'x' is the symbol being exported
-// ```
-// export x;
-// ```
+// export func
+// export y
 struct DeclExport
 {
-	enum DeclExportKind
-	{
-		DECL_EXPORT_DECLARATION,
-		DECL_EXPORT_PATH,
-	} kind;
-
-	struct ASTNode *stmt;
+	struct ASTNode *decl;
 };
 
-// AST node for an anonymous block declaration.
-//
-// ```
-// {
-//      ...
-// }
-// ```
+
+// {}
 struct DeclBlock
 {
 	struct ASTNodeList items;
 };
 
+// namespace T {}
 struct DeclNamespace
 {
 	struct ASTNode *ident;
 	struct ASTNodeList items;
 };
 
-struct DeclAnonymousNamespace
+// namespace {}
+struct DeclImplicitNamespace
 {
 	struct ASTNodeList items;
 };
 
-// AST node for a function definition declaration.
-// Where 'some_func' is the function being declared and defined
-//
-// ```
-// func some_func() -> void
-// {
-//     ...
-// }
-// ```
+
+// func a() -> T {}
 struct DeclFunction
 {
 	struct ASTNode *ident;
@@ -97,68 +95,62 @@ struct DeclFunction
 	struct ASTNode *body;
 };
 
-// AST node for a function prototype declaration.
-// Where 'some_func' is the function being declared but not defined
-//
-// ```
-// func some_func() -> void;
-// ```
 struct DeclFunctionProto
 {
 	struct ASTNode *ident;
 	struct ASTNode *signature;
 };
 
-// AST node for an enum definition declaration.
-// Where 'SomeEnum' is the enum being declared and defined
-//
-// ```
-// enum SomeEnum
-// {
-//     ...
-// };
-// ```
+// construct () {}
+struct DeclFunctionConstructor
+{
+	struct ASTNode *ident;
+	struct ASTNode *parameters;
+	struct ASTNode *body;
+};
+
+// destruct () {}
+struct DeclFunctionDestructor
+{
+	struct ASTNode *ident;
+	struct ASTNode *parameters;
+	struct ASTNode *body;
+};
+
+
+
+// Enumerator declaration
 struct DeclEnum
 {
 	struct ASTNode *signature;
 	struct ASTNode *body;
 };
 
-// AST node for an enum prototype declaration.
-// Where 'SomeEnum' is the enum being declared but not defined.
-//
-// ```
-// enum SomeEnum;
-// ```
 struct DeclEnumProto
 {
 	struct ASTNode *ident;
 };
 
-// AST node for a class definition declaration, where 'SomeClass' is the class being declared and defined.
-//
-// ```
-// class SomeClass
-// {
-//     ...
-// };
-// ```
+// Class declaration
 struct DeclClass
 {
 	struct ASTNode *signature;
 	struct ASTNode *body;
 };
 
-// AST node for a class prototype declaration, where 'SomeClass' is the class being declared but not defined.
-//
-// ```
-// class SomeClass;
-// ```
+struct DeclAccessSpecifier
+{
+	struct ASTNode *ident;
+	struct ASTNode *body;
+};
+
+
 struct DeclClassProto
 {
 	struct ASTNode *ident;
 };
 
+// Union declaration
 struct DeclUnion
 {
 	struct ASTNode *ident;
@@ -170,65 +162,19 @@ struct DeclUnionProto
 	struct ASTNode *ident;
 };
 
-struct DeclConstructor
-{
-	struct ASTNode *ident;
-	struct ASTNode *parameters;
-	struct ASTNode *body;
-};
-
-struct DeclDestructor
-{
-	struct ASTNode *ident;
-	struct ASTNode *parameters;
-	struct ASTNode *body;
-};
-
-struct DeclAnonymousDestructor
-{
-	struct ASTNode *parameters;
-	struct ASTNode *body;
-};
-
-// AST node for a variable declaration, where 'some_var' is the variable being declared.
-// ```
-// int some_var := 5;
-// ```
+// Variable declaration
 struct DeclVariable
 {
 	enum DeclVariableKind
 	{
 		// Variable initialized with a value
-		//
-		// Where 'foo' is the variable being declared
-		// ```
-		// int foo;
-		// ```
-		DECL_VARIABLE_IMPLICIT,
-
-		// Variable initialized without a value
-		//
-		// Where 'foo' is the variable being declared, and 'x' is the value
-		// ```
-		// int foo := x;
-		// ```
 		DECL_VARIABLE_EXPLICIT,
 
-		// Variable initialized as an object
-		//
-		// Where 'Obj' is the class, and 'obj' is the object being declared
-		// ```
-		// class Obj obj{};
-		// ```
-		DECL_VARIABLE_BRACED,
+		// Variable initialized without a value
+		DECL_VARIABLE_IMPLICIT,
 
-		// Variable initialized as 'unsafe'
-		//
-		// Where 'foo' is the variable
-		// ```
-		// int foo := unsafe;
-		// ```
-		DECL_VARIABLE_UNSAFE,
+		// Variable initialized as an object
+		DECL_VARIABLE_BRACED,
 	} kind;
 
 	struct ASTNode *type;
@@ -236,11 +182,7 @@ struct DeclVariable
 	struct ASTNode *value;
 };
 
-// AST node for operator declaration
-//
-// ```
-// operator reserve(size) -> address* { ... }
-// ```
+// Operator declaration
 struct DeclOperator
 {
 	enum DeclOperatorKind
@@ -252,4 +194,34 @@ struct DeclOperator
 	
 	struct ASTNode *function;
 	enum TokenKind op;
+};
+
+struct DeclAssert
+{
+	struct ASTNode *expr;
+	struct ASTNode *message;
+};
+
+struct DeclStaticAssert
+{
+	struct ASTNode *expr;
+	struct ASTNode *message;
+};
+
+struct DeclAssume
+{
+	struct ASTNode *expr;
+};
+
+// Code region specifier
+// before:
+struct DeclRegionSpecifier
+{
+	struct ASTNode *ident;
+	struct ASTNode *body;
+};
+
+struct DeclLabel
+{
+	struct ASTNode *ident;
 };
