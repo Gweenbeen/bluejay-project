@@ -55,14 +55,14 @@ extern void ast_node_print_tree(struct ASTNode *self, size_t depth)
 		printf("Not an AST node\n");
 		break;
 
-	case AST_NODE_DECL_NAME:
+	case AST_NODE_DECL_WITH_NAME:
 		printf("Decl Name\n");
 		break;
 
 	case AST_NODE_DECL_MODULE:
 		printf("Decl Module\n");
 
-		ast_node_print_tree(self->decl_module.ident, depth + 1);
+		ast_node_print_tree(self->decl_module.name, depth + 1);
 
 		break;
 
@@ -108,22 +108,22 @@ extern struct ASTNode *ast_node_make_decl_compilation_unit(struct ASTContext *co
 	return node;
 }
 
-extern struct ASTNode *ast_node_make_decl_name(struct ASTContext *context, uint32_t ident)
+extern struct ASTNode *ast_node_make_decl_with_name(struct ASTContext *context, uint32_t ident)
 {
 	struct ASTNode *node = bump_arena_alloc(&context->arena, sizeof(struct ASTNode));
-	node->kind = AST_NODE_DECL_NAME;
+	node->kind = AST_NODE_DECL_WITH_NAME;
 
-	node->decl_name.ident = ident;
+	node->decl_with_name.ident = ident;
 
 	return node;
 }
 
-extern struct ASTNode *ast_node_make_decl_module(struct ASTContext *context, struct ASTNode *ident)
+extern struct ASTNode *ast_node_make_decl_module(struct ASTContext *context, struct ASTNode *name)
 {
 	struct ASTNode *node = bump_arena_alloc(&context->arena, sizeof(struct ASTNode));
 	node->kind = AST_NODE_DECL_MODULE;
 
-	node->decl_module.ident = ident;
+	node->decl_module.name = name;
 
 	return node;
 }

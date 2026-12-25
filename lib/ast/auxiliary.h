@@ -7,37 +7,42 @@
 
 struct ASTNode;
 
-
 // AST node representing a path 
 struct ImportPath
 {
 	struct ASTNodeList items;
 };
 
+// 
 struct FunctionSignature
 {
+	struct ASTNode *type_names;
 	struct ASTNode *parameters;
 	struct ASTNode *return_type;
 };
 
 struct ClassSignature
 {
+	struct ASTNode *type_names;
 	struct ASTNode *ident;
 	struct ASTNode *parent;
-	struct ASTNode *type_names;
 };
 
-// using 
-struct ClassTemplateArgument
+// typename T
+struct TemplateArgument
 {
-	//
+	struct ASTNode *ident;
 };
 
-struct ClassTemplateArgumentExplicit
+// typename T := int
+struct TemplateArgumentExplicit
 {
-	//
+	struct ASTNode *ident;
+	struct ASTNode *type;
 };
 
+// enum int Numbers { A, B, C }
+// Numbers::A
 struct EnumSignature
 {
 	struct ASTNode *ident;

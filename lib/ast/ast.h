@@ -8,6 +8,7 @@
 #include "ast/expr.h"
 #include "ast/stmt.h"
 #include "ast/type.h"
+#include "sema/scope.h"
 #include "support/bump_arena.h"
 #include "support/array.h"
 #include <string.h>
@@ -23,7 +24,7 @@ struct ASTNode
 	enum ASTNodeKind
 	{
 		AST_NODE_DECL_COMPILATION_UNIT,
-		AST_NODE_DECL_NAME,
+		AST_NODE_DECL_WITH_NAME,
 		AST_NODE_DECL_MODULE,
 		AST_NODE_DECL_IMPORT,
 		AST_NODE_DECL_EXPORT,
@@ -50,88 +51,88 @@ struct ASTNode
 	union
 	{
 		struct DeclCompilationUnit decl_compilation_unit;
-		struct DeclName decl_name;
-		struct DeclParameter decl_parameter;
-		struct DeclParameterList decl_parameter_list;
+		struct DeclWithName decl_with_name;
+		// struct DeclParameter decl_parameter;
+		// struct DeclParameterList decl_parameter_list;
 		struct DeclModule decl_module;
-		struct DeclImport decl_import;
-		struct DeclExport decl_export;
-		struct DeclBlock decl_block;
-		struct DeclNamespace decl_namespace;
-		struct DeclAnonymousNamespace decl_anonymous_namespace;
-		struct DeclFunction decl_function;
-		struct DeclFunctionProto decl_function_proto;
-		struct DeclEnum decl_enum;
-		struct DeclEnumProto decl_enum_proto;
-		struct DeclClass decl_class;
-		struct DeclClassProto decl_class_proto;
-		struct DeclUnion decl_union;
-		struct DeclUnionProto decl_union_proto;
-		struct DeclConstructor decl_constructor;
-		struct DeclDestructor decl_destructor;
-		struct DeclAnonymousDestructor decl_anonymous_destructor;
-		struct DeclVariable decl_variable;
-		struct DeclOperator decl_operator;
+		// struct DeclImport decl_import;
+		// struct DeclExport decl_export;
+		// struct DeclBlock decl_block;
+		// struct DeclNamespace decl_namespace;
+		// struct DeclAnonymousNamespace decl_anonymous_namespace;
+		// struct DeclFunction decl_function;
+		// struct DeclFunctionProto decl_function_proto;
+		// struct DeclEnum decl_enum;
+		// struct DeclEnumProto decl_enum_proto;
+		// struct DeclClass decl_class;
+		// struct DeclClassProto decl_class_proto;
+		// struct DeclUnion decl_union;
+		// struct DeclUnionProto decl_union_proto;
+		// struct DeclConstructor decl_constructor;
+		// struct DeclDestructor decl_destructor;
+		// struct DeclAnonymousDestructor decl_anonymous_destructor;
+		// struct DeclVariable decl_variable;
+		// struct DeclOperator decl_operator;
 
-		struct ExprLiteralInteger expr_literal_integer;
-		struct ExprLiteralFloat expr_literal_float;
-		struct ExprLiteralChar expr_literal_char;
-		struct ExprLiteralBoolean expr_literal_boolean;
-		struct ExprLiteralString expr_literal_string;
-		struct ExprLiteralBuiltin expr_literal_builtin;
-		struct ExprIdentiferName expr_identifer_name;
-		struct ExprUnaryPrefix expr_unary_prefix;
-		struct ExprUnaryPostfix expr_unary_postfix;
-		struct ExprBinary expr_binary;
-		struct ExprTernary expr_ternary;
-		struct ExprAssign expr_assign;
-		struct ExprFunctionCall expr_function_call;
-		struct ExprMember expr_member;
-		struct ExprPointerMember expr_pointer_member;
-		struct ExprNamespaceMember expr_namespace_member;
-		struct ExprIndex expr_index;
-		struct ExprCast expr_cast;
-		struct ExprLambda expr_lambda;
-		struct ExprSizeof expr_sizeof;
-		struct ExprTypeof expr_typeof;
-		struct ExprLength expr_length;
-		struct ExprReserve expr_reserve;
-		struct ExprCopy expr_copy;
-		struct ExprMove expr_move;
-		struct ExprDelete expr_delete;
-		struct ExprFormatString expr_format_string;
+		// struct ExprLiteralInteger expr_literal_integer;
+		// struct ExprLiteralFloat expr_literal_float;
+		// struct ExprLiteralChar expr_literal_char;
+		// struct ExprLiteralBoolean expr_literal_boolean;
+		// struct ExprLiteralString expr_literal_string;
+		// struct ExprLiteralBuiltin expr_literal_builtin;
+		// struct ExprIdentiferName expr_identifer_name;
+		// struct ExprUnaryPrefix expr_unary_prefix;
+		// struct ExprUnaryPostfix expr_unary_postfix;
+		// struct ExprBinary expr_binary;
+		// struct ExprTernary expr_ternary;
+		// struct ExprAssign expr_assign;
+		// struct ExprFunctionCall expr_function_call;
+		// struct ExprMember expr_member;
+		// struct ExprPointerMember expr_pointer_member;
+		// struct ExprNamespaceMember expr_namespace_member;
+		// struct ExprIndex expr_index;
+		// struct ExprCast expr_cast;
+		// struct ExprLambda expr_lambda;
+		// struct ExprSizeof expr_sizeof;
+		// struct ExprTypeof expr_typeof;
+		// struct ExprLength expr_length;
+		// struct ExprReserve expr_reserve;
+		// struct ExprCopy expr_copy;
+		// struct ExprMove expr_move;
+		// struct ExprDelete expr_delete;
+		// struct ExprFormatString expr_format_string;
 
-		struct StmtBlock stmt_block;
-		struct StmtDecl stmt_decl;
-		struct StmtExpr stmt_expr;
-		struct StmtDelete stmt_delete;
-		struct StmtIf stmt_if;
-		struct StmtElif stmt_elif;
-		struct StmtElse stmt_else;
-		struct StmtWhile stmt_while;
-		struct StmtDoWhile stmt_do_while;
-		struct StmtFor stmt_for;
-		struct StmtVariadicFor stmt_variadic_for;
-		struct StmtForIn stmt_for_in;
-		struct StmtSwitch stmt_switch;
-		struct StmtSwitchCase stmt_switch_case;
-		struct StmtSwitchDefault stmt_switch_default;
-		struct StmtBuiltinConditional stmt_builtin_conditional;
-		struct StmtTry stmt_try;
-		struct StmtLoop stmt_loop;
-		struct StmtReturn stmt_return;
-		struct StmtBreak stmt_break;
-		struct StmtContinue stmt_continue;
-		struct StmtGoto stmt_goto;
-		struct StmtLabel stmt_label;
-		struct StmtAddressLabel stmt_address_label;
-		struct StmtNamedSection stmt_named_section;
-		struct StmtBuiltInSection stmt_built_in_section;
-		struct StmtAssert stmt_assert;
-		struct StmtAssertMessage stmt_assert_message;
-		struct StmtStaticAssert stmt_static_assert;
-		struct StmtStaticAssertMessage stmt_static_assert_message;
-		struct StmtAssume stmt_assume;
+		// struct StmtBlock stmt_block;
+		// struct StmtDecl stmt_decl;
+		// struct StmtExpr stmt_expr;
+		// struct StmtDelete stmt_delete;
+		// struct StmtIf stmt_if;
+		// struct StmtElif stmt_elif;
+		// struct StmtElse stmt_else;
+		// struct StmtWhile stmt_while;
+		// struct StmtDoWhile stmt_do_while;
+		// struct StmtFor stmt_for;
+		// struct StmtVariadicFor stmt_variadic_for;
+		// struct StmtForIn stmt_for_in;
+		// struct StmtSwitch stmt_switch;
+		// struct StmtSwitchCase stmt_switch_case;
+		// struct StmtSwitchDefault stmt_switch_default;
+		// struct StmtBuiltinConditional stmt_builtin_conditional;
+		// struct StmtTry stmt_try;
+		// struct StmtLoop stmt_loop;
+		// struct StmtReturn stmt_return;
+		// struct StmtBreak stmt_break;
+		// struct StmtContinue stmt_continue;
+		// struct StmtGoto stmt_goto;
+		// struct StmtLabel stmt_label;
+		// struct StmtAddressLabel stmt_address_label;
+		// struct StmtNamedSection stmt_named_section;
+		// struct StmtBuiltInSection stmt_built_in_section;
+		// struct StmtAssert stmt_assert;
+		// struct StmtAssertMessage stmt_assert_message;
+		// struct StmtStaticAssert stmt_static_assert;
+		// struct StmtStaticAssertMessage stmt_static_assert_message;
+		// struct StmtAssume stmt_assume;
 	};
 };
 
@@ -157,7 +158,7 @@ extern void ast_context_free(struct ASTContext *self);
 extern void ast_node_print_tree(struct ASTNode *self, size_t depth);
 extern void ast_node_list_print_items(struct ASTNodeList *self, size_t depth);
 extern struct ASTNode *ast_node_make_decl_compilation_unit(struct ASTContext *context, struct ASTNodeList *items);
-extern struct ASTNode *ast_node_make_decl_name(struct ASTContext *context, uint32_t ident);
+extern struct ASTNode *ast_node_make_decl_with_name(struct ASTContext *context, uint32_t ident);
 extern struct ASTNode *ast_node_make_decl_module(struct ASTContext *context, struct ASTNode *ident);
 
 

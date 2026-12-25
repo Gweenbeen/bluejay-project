@@ -68,7 +68,7 @@ static struct ASTNode *parse_module(struct Parser *self)
 
 	token_stream_cursor_advance(&self->cursor);
 
-	struct ASTNode *ident = ast_node_make_decl_name(self->ast, token_stream_cursor_ptr(&self->cursor)->string_id);
+	struct ASTNode *ident = ast_node_make_decl_with_name(self->ast, token_stream_cursor_ptr(&self->cursor)->string_id);
 
 	if (!token_stream_cursor_expect(&self->cursor, TOKEN_KW_SEMICOLON)) {
 		return ast_node_make(self->ast, AST_NODE_UNKNOWN);

@@ -8,14 +8,23 @@
 
 struct ASTNode;
 
+  
+
 // Root node
 struct DeclCompilationUnit
 {
 	struct ASTNodeList items;
 };
 
-// Identifier
-struct DeclName
+// Declaration containing an identifiers, i.e function, variable, class
+struct DeclWithName
+{
+	struct ASTNode *decl;
+	uint32_t ident;
+};
+
+// Declaration of an identifier, i.e variable name, enum constant
+struct DeclOrExprReference
 {
 	uint32_t ident;
 };
@@ -29,12 +38,14 @@ struct DeclQualified
 	struct ASTNode *decl;
 };
 
+// Paramater declared with an identifier
 struct DeclParameter
 {
 	struct ASTNode *type;
 	struct ASTNode *ident;
 };
 
+// Parameter declared without an identifier
 struct DeclParameterImplicit
 {
 	struct ASTNode *type;

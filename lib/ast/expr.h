@@ -8,21 +8,6 @@
 
 struct ASTNode;
 
-struct ExprConstant
-{
-	uint32_t name;
-};
-
-struct ExprLabel
-{
-	struct ASTNode *ident;
-};
-
-struct ExprAddressLabel
-{
-	struct ASTNode *ident;
-};
-
 // +a
 struct ExprUnaryPrefix
 {
@@ -49,8 +34,8 @@ struct ExprBinary
 struct ExprTernary
 {
 	struct ASTNode *cond;
-	struct ASTNode *then_stmt;
-	struct ASTNode *else_stmt;
+	struct ASTNode *left;
+	struct ASTNode *right;
 };
 
 // a = b
@@ -104,7 +89,7 @@ struct ExprInitializerList
 };
 
 // a.b
-struct ExprMemberValue
+struct ExprMemberByValue
 {
 	// enum ExprMemberKind
 	// {
@@ -123,14 +108,14 @@ struct ExprMemberValue
 };
 
 // x->y
-struct ExprMemberReference
+struct ExprMemberByReference
 {
 	struct ASTNode *base;
 	struct ASTNode *member;
 };
 
 // x::y
-struct ExprMemberNamespace
+struct ExprMemberByNamespace
 {
 	struct ASTNode *base;
 	struct ASTNode *member;
@@ -164,12 +149,6 @@ struct ExprLambda
 	struct ASTNode *signature;
 	struct ASTNode *capture;
 	struct ASTNode *body;
-};
-
-// &{}
-struct ExprBlockClosure
-{
-	struct ASTNodeList items;
 };
 
 struct ExprSizeof

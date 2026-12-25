@@ -6,18 +6,21 @@
 
 struct ASTNode;
 
-
+// A block attached to a statement, i.e
+// if () { }
 struct StmtBlock
 {
 	struct ASTNodeList items;
 };
 
-// (int x := 5)
+// A declaration within a statement, i.e
+// for (int x := 5)
 struct StmtDecl
 {
 	struct ASTNode *decl;
 };
 
+// An expression as a statement
 // x + y;
 struct StmtExpr
 {
@@ -110,15 +113,16 @@ struct StmtTry
 	struct ASTNode *fail_body;
 };
 
+struct StmtLoop
+{
+	struct ASTNodeList body;
+};
+
+// An execution region within a statement body
 struct StmtRegion
 {
 	struct ASTNode *cond;
 	struct ASTNode *body;
-};
-
-struct StmtLoop
-{
-	struct ASTNodeList body;
 };
 
 struct StmtReturn

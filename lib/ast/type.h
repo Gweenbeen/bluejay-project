@@ -18,10 +18,9 @@ struct TypeUserDefined
 	struct ASTNode *arguments;
 };
 
-struct TypeQualified
+struct TypeQualifier
 {
 	struct ASTNode *base;
-	struct ASTNodeList qualifiers;
 };
 
 struct TypeArray

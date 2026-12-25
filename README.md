@@ -9,6 +9,12 @@ Overview document of the Bluejay Project
 	bjbuild.toml
 ```
 
+
+using [typename T, typename S]:
+func some_function(T value, S value) -> int { }
+
+
+
 In file math/add.bj
 ```
 module add;
